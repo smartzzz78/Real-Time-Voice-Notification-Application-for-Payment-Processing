@@ -41,8 +41,11 @@ test('header ไม่มีภาพและทุกหน้าใช้ chr
 });
 
 test('nav ระบุหน้าปัจจุบันถูกต้อง', () => {
-  assert.match(index, /aria-current="page"[^>]*data-pv-nav="slip"/);
-  assert.match(qr, /aria-current="page"[^>]*data-pv-nav="qr"/);
+  const chrome = readFileSync('docs/js/chrome.js', 'utf8');
+  // chrome.js render nav ร่วม — ลิงก์ active ต้องมาก่อน data-pv-nav และมากับ class active ในเทมเพลตเดียวกัน
+  assert.match(chrome, /aria-current="page"[^>]*data-pv-nav="slip"/);
+  assert.match(chrome, /aria-current="page"[^>]*data-pv-nav="qr"/);
+  assert.match(chrome, /aria-current="page"[^>]*class="[^"]*\bactive\b|class="[^"]*\bactive\b[^>]*aria-current="page"/);
   assert.doesNotMatch(money, /aria-current="page"/);
 });
 
@@ -61,7 +64,9 @@ test('มี meta, 404 และลิงก์กฎหมาย', () => {
   for (const html of [index, qr, money]) {
     assert.match(html, /name="description"/);
     assert.match(html, /property="og:image"/);
-    assert.match(html, /SECURITY\.md/);
   }
+  // ลิงก์กฎหมายอยู่ใน footer ที่ chrome.js render
+  const chrome = readFileSync('docs/js/chrome.js', 'utf8');
+  assert.match(chrome, /https:\/\/github\.com\/[^"'\s]*SECURITY\.md/);
   assert.ok(existsSync('docs/404.html'));
 });
