@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const files = ['docs/index.html', 'docs/qr.html', 'docs/money-in.html', 'docs/js/app.js'];
+const sources = files.map((f) => readFileSync(f, 'utf8'));
+
+function visibleText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ');
+}
+
+test('ไม่มีข้อความอ้างตัวเลข 100% ที่ไม่มีแหล่งที่มา', () => {
+  for (const source of sources) assert.doesNotMatch(visibleText(source), /100%/);
+});
+
+test('ไม่มี hyphens ในข้อความที่ผู้ใช้เห็น', () => {
+  for (const source of sources) assert.doesNotMatch(visibleText(source), /\s-\s/);
+});
+
+test('มี skeleton สำหรับสถานะโหลด', () => {
+  assert.match(readFileSync('docs/js/app.js', 'utf8'), /pv-skeleton/);
+  assert.match(readFileSync('docs/qr.html', 'utf8'), /pv-skeleton/);
+});

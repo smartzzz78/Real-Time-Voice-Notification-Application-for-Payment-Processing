@@ -4,6 +4,7 @@
   "private": true,
   "description": "PayVox real-time voice notifications for payment processing",
   "scripts": {
+    "test": "node --test tests/*.test.mjs",
     "serve": "npx --yes serve docs -l 3000",
     "gas:login": "clasp login",
     "gas:create": "cd backend && clasp create --type webapp --title \"PayVox\"",

@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const index = readFileSync('docs/index.html', 'utf8');
+const qr = readFileSync('docs/qr.html', 'utf8');
+const money = readFileSync('docs/money-in.html', 'utf8');
+const sw = readFileSync('docs/sw.js', 'utf8');
+
+function ordered(html, ids) {
+  return ids.map((id) => html.indexOf(`id="${id}"`));
+}
+function isAscending(values) {
+  return values.every((v, i) => v >= 0 && (i === 0 || v > values[i - 1]));
+}
+
+test('ลำดับ section ของหน้าหลักถูกต้อง', () => {
+  assert.ok(isAscending(ordered(index, [
+    'today-summary', 'account-card', 'slip-scanner',
+    'transaction-feed', 'voice-banner', 'fraud-alert'
+  ])));
+});
+
+test('ลำดับ section ของหน้า QR ถูกต้อง', () => {
+  assert.ok(isAscending(ordered(qr, ['qr-setup', 'qr-products', 'qr-preview'])));
+});
+
+test('ลำดับ section ของหน้าเพิ่มเงินเข้าถูกต้อง', () => {
+  assert.ok(isAscending(ordered(money, ['money-intro', 'money-form', 'money-actions'])));
+});
+
+test('header ไม่มีภาพและทุกหน้าใช้ chrome ร่วม', () => {
+  for (const html of [index, qr, money]) {
+    assert.match(html, /data-pv-chrome="header"/);
+    assert.match(html, /data-pv-chrome="nav"/);
+    assert.match(html, /data-pv-chrome="footer"/);
+    assert.match(html, /id="main"/);
+    assert.match(html, /class="pv-skip"/);
+    assert.doesNotMatch(html, /<header[\s\S]*?<img/);
+  }
+});
+
+test('nav ระบุหน้าปัจจุบันถูกต้อง', () => {
+  assert.match(index, /aria-current="page"[^>]*data-pv-nav="slip"/);
+  assert.match(qr, /aria-current="page"[^>]*data-pv-nav="qr"/);
+  assert.doesNotMatch(money, /aria-current="page"/);
+});
+
+test('version และ cache ใหม่', () => {
+  for (const html of [index, qr, money]) {
+    assert.match(html, /css\/payvox\.css\?v=8/);
+    assert.match(html, /js\/icons\.js\?v=1/);
+    assert.match(html, /js\/chrome\.js\?v=1/);
+  }
+  assert.match(index, /js\/theme\.js\?v=5/);
+  assert.match(money, /js\/theme\.js\?v=5/);
+  assert.match(sw, /payvox-v1\.2\.17-calm/);
+});
+
+test('มี meta, 404 และลิงก์กฎหมาย', () => {
+  for (const html of [index, qr, money]) {
+    assert.match(html, /name="description"/);
+    assert.match(html, /property="og:image"/);
+    assert.match(html, /SECURITY\.md/);
+  }
+  assert.ok(existsSync('docs/404.html'));
+});
