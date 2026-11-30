@@ -1,32 +1,33 @@
 /* PayVox — shared UI components ใช้ร่วม index.html / qr.html / money-in.html
-   แหล่งความจริงเดียวสำหรับสี ฟอนต์ header nav card button input modal (Dark mode) */
+   แหล่งความจริงเดียวสำหรับสี ฟอนต์ header nav card button input modal
+   โทนสีดัดแปลงจากโลโก้แอป: น้ำเงินเข้ม #00187c → ฟ้า #0050d0 → ไซอัน #2bc8f9 */
 
 :root {
-  --pv-primary: #34d399;
-  --pv-primary-hover: #2ac286;
-  --pv-primary-container: #164b3c;
-  --pv-primary-container-hover: #1e5c49;
-  --pv-primary-fixed: #a7f3d0;
-  --pv-on-primary: #05281d;
-  --pv-on-primary-container: #c8ffeb;
-  --pv-secondary: #6cb6ff;
-  --pv-secondary-container: #173a57;
-  --pv-secondary-container-hover: #1f4a6d;
-  --pv-secondary-fixed: #173a57;
-  --pv-on-secondary-fixed: #d8ecff;
-  --pv-error: #ff6b6b;
-  --pv-error-hover: #ff8585;
-  --pv-error-container: #4a1e26;
-  --pv-on-error: #3a0707;
-  --pv-surface: #0b1220;
-  --pv-surface-low: #101a2b;
-  --pv-surface-container: #18233a;
-  --pv-surface-high: #24314b;
-  --pv-surface-lowest: #141f33;
-  --pv-on-surface: #f2f6ff;
-  --pv-on-surface-variant: #aebbd1;
-  --pv-outline: #667791;
-  --pv-outline-variant: #34425d;
+  --pv-primary: #2bc8f9;
+  --pv-primary-hover: #1ab4ee;
+  --pv-primary-container: #0a2f8a;
+  --pv-primary-container-hover: #103d9e;
+  --pv-primary-fixed: #8be9ff;
+  --pv-on-primary: #041027;
+  --pv-on-primary-container: #e5f7ff;
+  --pv-secondary: #6ea8ff;
+  --pv-secondary-container: #0b2f7a;
+  --pv-secondary-container-hover: #123d92;
+  --pv-secondary-fixed: #0b2f7a;
+  --pv-on-secondary-fixed: #dcecff;
+  --pv-error: #ff6b8a;
+  --pv-error-hover: #ff85a0;
+  --pv-error-container: #4a1e2a;
+  --pv-on-error: #3a0712;
+  --pv-surface: #04102e;
+  --pv-surface-low: #071a49;
+  --pv-surface-container: #0a245f;
+  --pv-surface-high: #12358f;
+  --pv-surface-lowest: #0a215c;
+  --pv-on-surface: #f4f8ff;
+  --pv-on-surface-variant: #b9cbef;
+  --pv-outline: #6f8fcb;
+  --pv-outline-variant: #244583;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,11 +49,11 @@ body, .pv-body {
 /* ---------- Header ---------- */
 .pv-header {
   position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-  background: rgba(11, 18, 32, .9);
+  background: linear-gradient(180deg, rgba(0, 24, 124, .94), rgba(4, 16, 46, .94));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 1px 12px rgba(0, 0, 0, .38);
-  border-bottom: 1px solid var(--pv-outline-variant);
+  box-shadow: 0 1px 14px rgba(0, 8, 34, .55);
+  border-bottom: 1px solid rgba(43, 200, 249, .25);
 }
 .pv-header-inner {
   height: 64px; padding: 0 16px;
@@ -62,7 +63,7 @@ body, .pv-body {
 .pv-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pv-brand-icon {
   width: 40px; height: 40px; border-radius: 9999px;
-  object-fit: cover; box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+  object-fit: cover; box-shadow: 0 1px 6px rgba(0, 8, 34, .6);
   flex: none;
 }
 .pv-brand-text { display: flex; flex-direction: column; min-width: 0; }
@@ -79,8 +80,8 @@ body, .pv-body {
 .pv-online {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 3px 9px; border-radius: 9999px;
-  background: var(--pv-surface-container);
-  color: var(--pv-on-surface); font-size: 12px; font-weight: 600; line-height: 16px;
+  background: rgba(43, 200, 249, .12);
+  color: var(--pv-primary-fixed); font-size: 12px; font-weight: 600; line-height: 16px;
 }
 .pv-dot {
   width: 8px; height: 8px; border-radius: 999px;
@@ -93,13 +94,13 @@ body, .pv-body {
   object-fit: cover; flex: none;
 }
 .pv-icon-btn {
-  width: 36px; height: 36px; border: 1px solid var(--pv-outline-variant); border-radius: 10px;
-  background: var(--pv-surface-container); color: var(--pv-primary-fixed);
+  width: 36px; height: 36px; border: 1px solid rgba(43, 200, 249, .3); border-radius: 10px;
+  background: rgba(43, 200, 249, .12); color: var(--pv-primary-fixed);
   font-size: 20px;
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; transition: transform .15s, background .15s;
 }
-.pv-icon-btn:hover { background: var(--pv-surface-high); }
+.pv-icon-btn:hover { background: rgba(43, 200, 249, .22); }
 .pv-icon-btn:active { transform: scale(.95); }
 
 /* ---------- Layout ---------- */
@@ -109,12 +110,12 @@ body, .pv-body {
 
 /* ---------- Card / text ---------- */
 .pv-card {
-  background: var(--pv-surface-lowest);
+  background: linear-gradient(160deg, rgba(10, 33, 92, .96), rgba(7, 26, 73, .96));
   border: 1px solid var(--pv-outline-variant);
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 0; /* .pv-stack ใช้ gap 16px เหมือนหน้าหลัก — ไม่ซ้อน margin */
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .24);
+  box-shadow: 0 10px 30px rgba(0, 8, 34, .34);
 }
 .pv-h1, .pv-h2 {
   font-family: 'Plus Jakarta Sans', sans-serif;
@@ -139,7 +140,7 @@ body, .pv-body {
 .pv-input::placeholder { color: var(--pv-on-surface-variant); opacity: .75; }
 .pv-input:focus {
   border-color: var(--pv-primary);
-  box-shadow: 0 0 0 3px rgba(52, 211, 153, .2);
+  box-shadow: 0 0 0 3px rgba(43, 200, 249, .24);
 }
 .pv-qty { width: 68px; padding: 8px; text-align: center; }
 
@@ -148,16 +149,16 @@ body, .pv-body {
   border: 0; border-radius: 12px; padding: 0; height: 48px;
   font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, .45);
+  box-shadow: 0 8px 18px -6px rgba(0, 8, 34, .6);
   transition: background .15s, transform .15s;
 }
 .pv-btn:active { transform: scale(.98); }
-.pv-btn-primary { background: var(--pv-primary); color: var(--pv-on-primary); }
-.pv-btn-primary:hover { background: var(--pv-primary-hover); }
+.pv-btn-primary { background: linear-gradient(135deg, #0050d0, #1a86f0); color: #ffffff; }
+.pv-btn-primary:hover { background: linear-gradient(135deg, #0059e0, #2bc8f9); }
 .pv-btn-secondary { background: var(--pv-surface-container); color: var(--pv-on-surface); }
 .pv-btn-secondary:hover { background: var(--pv-secondary-container-hover); }
 .pv-btn-danger { background: var(--pv-error-container); color: var(--pv-error); }
-.pv-btn-danger:hover { background: #5e2a32; }
+.pv-btn-danger:hover { background: #5e2936; }
 .pv-btn-block { width: 100%; }
 .pv-row { display: flex; gap: 8px; align-items: center; }
 
@@ -194,11 +195,11 @@ body, .pv-body {
 /* ---------- Bottom nav ---------- */
 .pv-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-  background: rgba(11, 18, 32, .94);
+  background: linear-gradient(0deg, rgba(0, 24, 124, .96), rgba(4, 16, 46, .96));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 -2px 16px rgba(0, 0, 0, .4);
-  border-top: 1px solid var(--pv-outline-variant);
+  box-shadow: 0 -2px 16px rgba(0, 8, 34, .55);
+  border-top: 1px solid rgba(43, 200, 249, .25);
 }
 .pv-nav-grid {
   display: grid; grid-template-columns: repeat(2, 1fr);
@@ -223,20 +224,20 @@ body, .pv-body {
   font-size: 13px; z-index: 100;
   opacity: 0; transition: opacity .2s;
   pointer-events: none; max-width: calc(100% - 32px); text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+  box-shadow: 0 10px 30px rgba(0, 8, 34, .5);
 }
 .pv-toast.show { opacity: 1; }
 
 /* ---------- Modal ---------- */
 .pv-modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; }
 .pv-modal.open { display: flex; }
-.pv-modal-backdrop { position: absolute; inset: 0; background: rgba(2, 6, 14, .78); }
+.pv-modal-backdrop { position: absolute; inset: 0; background: rgba(1, 6, 24, .82); }
 .pv-modal-card {
   position: relative; background: var(--pv-surface-lowest);
   border: 1px solid var(--pv-outline-variant);
   border-radius: 16px; padding: 18px; width: 100%; max-width: 420px;
   max-height: 90dvh; overflow: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+  box-shadow: 0 20px 60px rgba(0, 8, 34, .65);
 }
 .pv-modal-qr { display: flex; justify-content: center; margin: 10px 0; }
 .pv-modal-qr img { max-width: 100%; width: 100%; height: auto; }
@@ -257,12 +258,12 @@ body, .pv-body {
     --pv-on-surface: #131b2e;
     --pv-on-surface-variant: #3c4a42;
     --pv-outline-variant: #bbcabf;
-    --pv-primary: #006c49;
-    --pv-primary-fixed: #6ffbbe;
+    --pv-primary: #0050d0;
+    --pv-primary-fixed: #6ee7ff;
     --pv-on-primary: #ffffff;
   }
   .pv-nav, .pv-header, .pv-no-print, .pv-modal { display: none !important; }
   .pv-main { padding: 0; }
-  .pv-card { box-shadow: none; break-inside: avoid; }
+  .pv-card { background: #fff; box-shadow: none; break-inside: avoid; }
   body, .pv-body { background: #fff; color: #000; }
 }
