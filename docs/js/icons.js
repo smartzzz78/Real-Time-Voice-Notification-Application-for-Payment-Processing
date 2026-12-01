@@ -39,7 +39,9 @@ var ICON_PATHS = {
 };
 
 window.PayVoxIcon = function PayVoxIcon(name, className) {
-  var path = ICON_PATHS[name];
+  // guard own-property: ชื่อจาก prototype chain เช่น 'constructor' 'toString' '__proto__'
+  // ต้องคืน '' เหมือนชื่อที่ไม่มีจริง ไม่ใช่ path ปลอมจาก Object.prototype
+  var path = Object.prototype.hasOwnProperty.call(ICON_PATHS, name) ? ICON_PATHS[name] : '';
   if (!path) return '';
   return '<svg class="pv-icon ' + (className || '') + '" viewBox="0 0 256 256" ' +
     'fill="currentColor" aria-hidden="true" focusable="false"><path d="' + path + '"/></svg>';
