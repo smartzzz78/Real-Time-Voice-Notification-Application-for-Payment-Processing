@@ -82,7 +82,7 @@
     var slipLink = r.fileUrl
       ? '<a class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-0.5 hover:underline" href="' +
         escapeHtml(r.fileUrl) + '" target="_blank" rel="noopener"><span>ดูไฟล์สลิป</span>' +
-        '<span class="material-symbols-outlined text-[14px]">chevron_right</span></a>'
+        PayVoxIcon('caret-right', 'text-xs') + '</a>'
       : '<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">บันทึกแล้ว</span>';
 
     return (
@@ -90,9 +90,9 @@
         '<div class="flex items-start justify-between">' +
           '<div class="flex items-center gap-3">' +
             '<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary shadow-sm relative">' +
-              '<span class="material-symbols-outlined text-[28px]">payments</span>' +
+              PayVoxIcon('money', 'text-2xl') +
               '<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-primary-container flex items-center justify-center text-on-primary">' +
-                '<span class="material-symbols-outlined text-[10px]">check</span>' +
+                PayVoxIcon('check', 'text-xs') +
               '</span>' +
             '</div>' +
             '<div class="flex flex-col min-w-0">' +
@@ -111,18 +111,18 @@
         '</div>' +
         '<div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low">' +
           '<div class="flex items-center gap-2">' +
-            '<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: \'FILL\' 1;">verified</span>' +
+            PayVoxIcon('seal-check', 'text-primary text-sm') +
             '<span class="font-label-sm text-label-sm text-primary font-bold">บันทึกใน Google Sheets แล้ว</span>' +
           '</div>' +
           slipLink +
         '</div>' +
         '<div class="grid grid-cols-2 gap-space-xs pt-1">' +
           '<button class="h-10 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors active:scale-98" onclick="announceRecord(' + i + ')">' +
-            '<span class="material-symbols-outlined text-[18px] text-secondary">volume_up</span>' +
+            PayVoxIcon('speaker-high', 'text-sm text-secondary') +
             '<span>ฟังเสียงยอด</span>' +
           '</button>' +
           '<button class="h-10 rounded-xl bg-primary-container hover:bg-primary-container/90 text-on-primary-container font-label-md text-label-md font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform" onclick="openRecordModal(' + i + ')">' +
-            '<span class="material-symbols-outlined text-[18px]">visibility</span>' +
+            PayVoxIcon('eye', 'text-sm') +
             '<span>' + (r.fileUrl ? 'ดูหลักฐานสลิป' : 'ดูรายละเอียด') + '</span>' +
           '</button>' +
         '</div>' +
@@ -459,7 +459,7 @@
   function setResetLabel(text) {
     var btn = document.getElementById('totalResetBtn');
     if (!btn) return;
-    btn.innerHTML = '<span class="material-symbols-outlined text-[14px]">restart_alt</span><span>' + text + '</span>';
+    btn.innerHTML = PayVoxIcon('arrow-counter-clockwise', 'text-xs') + '<span>' + text + '</span>';
   }
 
   window.resetTodayTotal = function () {
