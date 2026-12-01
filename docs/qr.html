@@ -6,30 +6,20 @@
   <meta name="shell-type" content="mobile_tab">
   <meta name="theme-color" content="#0050d0">
   <title>PayVox — QR ชำระเงิน</title>
+  <meta name="description" content="สร้าง QR PromptPay สำหรับรับชำระเงินและเลือกสินค้าจาก Google Sheet">
+  <meta property="og:image" content="icons/icon-512.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
   <script src="js/icons.js?v=1"></script>
-  <link rel="stylesheet" href="css/payvox.css?v=7">
+  <link rel="stylesheet" href="css/payvox.css?v=8">
+  <script src="js/chrome.js?v=1"></script>
 </head>
 <body class="pv-body">
-<header class="pv-header pt-safe">
-  <div class="pv-header-inner">
-    <div class="pv-brand">
-      <img class="pv-brand-icon" src="icons/icon-192.png" alt="PayVox">
-      <div class="pv-brand-text">
-        <div class="pv-brand-row">
-          <span class="pv-brand-title">PayVox</span>
-          <span class="pv-online"><span class="pv-dot"></span>ออนไลน์</span>
-        </div>
-        <span class="pv-brand-sub">QR ชำระเงิน</span>
-      </div>
-    </div>
-    <img class="pv-avatar" src="icons/icon-192.png" alt="">
-  </div>
-</header>
+<a class="pv-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+<div data-pv-chrome="header"></div>
 
-<main class="pv-main pv-main--narrow">
+<main id="main" class="pv-main pv-main--narrow">
   <div class="pv-stack">
     <section class="pv-card">
       <div class="pv-row">
@@ -80,12 +70,12 @@
   </div>
 </div>
 
-<nav class="pv-nav pb-safe">
-  <div class="pv-nav-grid">
-    <a class="pv-nav-item" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/></svg><span>ตรวจสลิป &amp; เงินเข้า</span></a>
-    <a class="pv-nav-item active" href="qr.html?v=7"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/><rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></svg><span>QR</span></a>
-  </div>
-</nav>
+<div data-pv-chrome="footer"></div>
+<div data-pv-chrome="nav"></div>
+<script>
+  // หน้า QR ไม่มีเสียงเตือนประจำหน้า จึงไม่แสดงปุ่มทดสอบเสียง
+  PayVoxChrome.mount({ title: 'QR ชำระเงิน', active: 'qr', showSound: false });
+</script>
 <div class="pv-toast" id="toast"></div>
 
 <script src="js/config.js?v=1"></script>
