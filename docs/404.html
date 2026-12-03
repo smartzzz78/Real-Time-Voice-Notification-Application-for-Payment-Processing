@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ไม่พบหน้าที่คุณต้องการใน PayVox">
+  <meta property="og:image" content="icons/icon-512.png">
+  <meta name="theme-color" content="#f8fbff">
+  <title>ไม่พบหน้านี้ - PayVox</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/payvox.css?v=8">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="js/icons.js?v=1"></script>
+  <script src="js/chrome.js?v=1"></script>
+</head>
+<body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen">
+  <a class="pv-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <div data-pv-chrome="header"></div>
+  <main id="main" class="pv-page" style="max-width:760px;">
+    <section class="pv-card" style="text-align:center; padding:32px 20px; display:flex; flex-direction:column; gap:16px; align-items:center;">
+      <div style="width:64px; height:64px; border-radius:20px; background:var(--pv-primary-container); color:var(--pv-primary); display:flex; align-items:center; justify-content:center;">
+        <script>document.write(PayVoxIcon('shield-check', 'text-2xl'));</script>
+      </div>
+      <div>
+        <p class="pv-caption-2" style="color:var(--pv-on-surface-variant); margin-bottom:8px;">404</p>
+        <h1 class="pv-heading-6" style="margin-bottom:8px;">ไม่พบหน้าที่คุณต้องการ</h1>
+        <p class="pv-body-6" style="color:var(--pv-on-surface-variant);">ลิงก์อาจไม่ถูกต้อง หรือหน้านี้อาจถูกย้ายไปแล้ว</p>
+      </div>
+      <a class="pv-btn pv-btn-primary" href="index.html" style="max-width:280px; text-decoration:none;">กลับหน้าหลัก</a>
+    </section>
+  </main>
+  <div data-pv-chrome="footer"></div>
+  <div data-pv-chrome="nav"></div>
+  <script>
+    PayVoxChrome.mount({ title: 'ไม่พบหน้านี้', active: null, showSound: false });
+  </script>
+</body>
+</html>
