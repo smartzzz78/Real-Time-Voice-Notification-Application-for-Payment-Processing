@@ -6,6 +6,8 @@ const index = readFileSync('docs/index.html', 'utf8');
 const qr = readFileSync('docs/qr.html', 'utf8');
 const money = readFileSync('docs/money-in.html', 'utf8');
 const sw = readFileSync('docs/sw.js', 'utf8');
+const manifest = readFileSync('docs/manifest.webmanifest', 'utf8');
+const notFound = readFileSync('docs/404.html', 'utf8');
 
 function ordered(html, ids) {
   return ids.map((id) => html.indexOf(`id="${id}"`));
@@ -52,14 +54,16 @@ test('nav ระบุหน้าปัจจุบันถูกต้อง'
 
 test('version และ cache ใหม่', () => {
   for (const html of [index, qr, money]) {
-    assert.match(html, /css\/payvox\.css\?v=8/);
+    assert.match(html, /css\/payvox\.css\?v=9/);
     assert.match(html, /js\/icons\.js\?v=1/);
     assert.match(html, /js\/chrome\.js\?v=1/);
   }
-  assert.match(index, /js\/theme\.js\?v=5/);
-  assert.match(money, /js\/theme\.js\?v=5/);
+  assert.match(index, /js\/theme\.js\?v=6/);
+  assert.match(money, /js\/theme\.js\?v=6/);
   assert.match(index, /js\/app\.js\?v=10/);
-  assert.match(sw, /payvox-v1\.2\.17-calm/);
+  assert.match(sw, /payvox-v1\.2\.18-a11y/);
+  assert.match(manifest, /"theme_color":\s*"#245bb0"/);
+  assert.match(notFound, /theme-color" content="#245bb0"/);
 });
 
 test('viewport ยังอนุญาตให้ผู้ใช้ซูมบนมือถือ', () => {

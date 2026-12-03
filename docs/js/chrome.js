@@ -1,7 +1,7 @@
 /**
  * chrome.js — ตัวสร้าง header, nav และfooter ร่วมของ PayVox
  *
- * ใช้คู่กับ js/icons.js?v=1 (ต้องโหลดก่อนไฟล์นี้) และ css/payvox.css?v=8
+ * ใช้คู่กับ js/icons.js?v=1 (ต้องโหลดก่อนไฟล์นี้) และ css/payvox.css?v=9
  * ทุกหน้าเรียก PayVoxChrome.mount({ title, active, showSound }) หลังมี
  * element ที่มี data-pv-chrome="header|nav|footer" ใน DOM แล้ว
  */
