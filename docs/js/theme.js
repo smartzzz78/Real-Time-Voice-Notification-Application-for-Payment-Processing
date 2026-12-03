@@ -29,6 +29,7 @@ tailwind.config = {
         "on-surface-variant": "#4d658c",
         outline: "#a8bcd9",
         "outline-variant": "#d9e6fb",
+        "outline-soft": "#dfe9f7",
         "inverse-surface": "#132a52",
         "inverse-on-surface": "#f8fbff",
         "surface-container-low": "#eef4ff",

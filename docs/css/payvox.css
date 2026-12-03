@@ -28,6 +28,9 @@
   --pv-on-surface-variant: #4d658c;
   --pv-outline: #a8bcd9;
   --pv-outline-variant: #d9e6fb;
+  --pv-outline-soft: #dfe9f7;
+  --pv-shadow-card: 0 8px 24px -12px rgba(19, 42, 82, .22);
+  --pv-radius-card: 20px;
   --pv-inverse-surface: #132a52;
   --pv-inverse-on-surface: #f8fbff;
   --pv-ease-out: cubic-bezier(0.22,1,0.36,1);
@@ -65,8 +68,8 @@ body, .pv-body {
   background: var(--pv-surface-lowest);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 2px 14px rgba(0, 40, 140, .18);
-  border-bottom: 1px solid var(--pv-outline-variant);
+  box-shadow: 0 4px 18px rgba(19, 42, 82, .08);
+  border-bottom: 1px solid var(--pv-outline-soft);
 }
 .pv-header-inner {
   height: 64px; padding: 0 16px;
@@ -128,11 +131,18 @@ body, .pv-body {
 /* ---------- Card / text ---------- */
 .pv-card {
   background: var(--pv-surface-lowest);
-  border: 1px solid var(--pv-outline-variant);
-  border-radius: 16px;
-  padding: 16px;
+  border: 1px solid var(--pv-outline-soft);
+  border-radius: var(--pv-radius-card);
+  padding: 20px;
   margin-bottom: 0; /* .pv-stack ใช้ gap 16px เหมือนหน้าหลัก — ไม่ซ้อน margin */
-  box-shadow: 0 6px 18px -6px rgba(0, 40, 140, .16);
+  box-shadow: var(--pv-shadow-card);
+}
+.pv-calm-modern #account-card,
+.pv-calm-modern #slip-scanner,
+.pv-calm-modern #fraud-alert {
+  border: 1px solid var(--pv-outline-soft);
+  border-radius: var(--pv-radius-card);
+  box-shadow: var(--pv-shadow-card);
 }
 .pv-h1, .pv-h2 {
   font-family: 'Poppins', system-ui, sans-serif;

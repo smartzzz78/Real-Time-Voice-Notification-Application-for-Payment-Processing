@@ -13,6 +13,17 @@ test('shared tokens ใช้ surface อ่อนและ primary ใหม่
   assert.match(theme, /primary:\s*"#245bb0"/);
 });
 
+test('Calm Modern มี token สำหรับชั้นผิวและเงาแบบนุ่ม', () => {
+  assert.match(css, /--pv-outline-soft:\s*#dfe9f7/);
+  assert.match(css, /--pv-shadow-card:\s*0 8px 24px -12px rgba\(19,\s*42,\s*82,\s*\.22\)/);
+  assert.match(css, /--pv-radius-card:\s*20px/);
+  assert.match(theme, /"outline-soft":\s*"#dfe9f7"/);
+  assert.match(css, /\.pv-card\s*\{[\s\S]*?border:\s*1px solid var\(--pv-outline-soft\)/);
+  assert.match(css, /\.pv-card\s*\{[\s\S]*?border-radius:\s*var\(--pv-radius-card\)/);
+  assert.match(css, /\.pv-card\s*\{[\s\S]*?box-shadow:\s*var\(--pv-shadow-card\)/);
+  assert.match(css, /\.pv-calm-modern #account-card,\s*\.pv-calm-modern #slip-scanner,\s*\.pv-calm-modern #fraud-alert\s*\{[\s\S]*?box-shadow:\s*var\(--pv-shadow-card\)/);
+});
+
 test('primary text บน surface-container ผ่าน contrast ขั้นต่ำ', () => {
   assert.match(css, /--pv-primary:\s*#245bb0/);
   assert.match(theme, /primary:\s*"#245bb0"/);
