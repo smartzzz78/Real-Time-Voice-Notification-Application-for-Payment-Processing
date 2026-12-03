@@ -4,7 +4,7 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
-        primary: "#2f6fd0",
+        primary: "#245bb0",
         "primary-hover": "#245bb0",
         "primary-container": "#e6f0ff",
         "primary-container-hover": "#d9e8ff",

@@ -62,6 +62,13 @@ test('version และ cache ใหม่', () => {
   assert.match(sw, /payvox-v1\.2\.17-calm/);
 });
 
+test('viewport ยังอนุญาตให้ผู้ใช้ซูมบนมือถือ', () => {
+  for (const html of [index, qr, money]) {
+    assert.doesNotMatch(html, /user-scalable\s*=\s*no/i);
+    assert.doesNotMatch(html, /maximum-scale\s*=\s*(?:[0-4](?:\.\d+)?|5(?:\.0)?)(?:["'\s;]|$)/i);
+  }
+});
+
 test('มี meta, 404 และลิงก์กฎหมาย', () => {
   for (const html of [index, qr, money]) {
     assert.match(html, /name="description"/);

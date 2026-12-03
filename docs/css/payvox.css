@@ -3,7 +3,7 @@
    Light theme: ผิวเรียบขาว-ฟ้าอ่อน ฟอนต์เดียว Poppins ไม่มีลายไล่สี */
 
 :root {
-  --pv-primary: #2f6fd0;
+  --pv-primary: #245bb0;
   --pv-primary-hover: #245bb0;
   --pv-primary-container: #e6f0ff;
   --pv-primary-container-hover: #d9e8ff;
@@ -162,7 +162,7 @@ body, .pv-body {
 .pv-input::placeholder { color: var(--pv-on-surface-variant); opacity: .8; }
 .pv-input:focus {
   border-color: var(--pv-primary);
-  box-shadow: 0 0 0 3px rgba(47, 111, 208, .16);
+  box-shadow: 0 0 0 3px rgba(36, 91, 176, .16);
 }
 .pv-qty { width: 68px; padding: 8px; text-align: center; }
 

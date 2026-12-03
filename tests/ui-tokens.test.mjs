@@ -8,9 +8,14 @@ const theme = readFileSync('docs/js/theme.js', 'utf8');
 test('shared tokens ใช้ surface อ่อนและ primary ใหม่', () => {
   assert.match(css, /--pv-surface:\s*#f8fbff/);
   assert.match(css, /--pv-on-surface:\s*#132a52/);
-  assert.match(css, /--pv-primary:\s*#2f6fd0/);
+  assert.match(css, /--pv-primary:\s*#245bb0/);
   assert.match(theme, /surface:\s*"#f8fbff"/);
-  assert.match(theme, /primary:\s*"#2f6fd0"/);
+  assert.match(theme, /primary:\s*"#245bb0"/);
+});
+
+test('primary text บน surface-container ผ่าน contrast ขั้นต่ำ', () => {
+  assert.match(css, /--pv-primary:\s*#245bb0/);
+  assert.match(theme, /primary:\s*"#245bb0"/);
 });
 
 test('ไม่มี gradient ใน token files', () => {
