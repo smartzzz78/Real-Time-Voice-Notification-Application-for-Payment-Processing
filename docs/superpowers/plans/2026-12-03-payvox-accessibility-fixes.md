@@ -54,4 +54,3 @@
 - [ ] ตรวจ contrast element `เปลี่ยน` และ `ล่าสุด`
 - [ ] ตรวจ smoke test หน้า index, QR, money-in ที่ 390px: ไม่มี overflow, console error หรือ broken asset
 - [ ] ตรวจ `git diff` ให้ไม่มีการแตะ APK/backend/logic เสียง
-
