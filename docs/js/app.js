@@ -269,7 +269,7 @@
     var sorted = records.slice().sort(function (a, b) {
       var ta = Date.parse(a.createdAt) || Number(a.id) || 0;
       var tb = Date.parse(b.createdAt) || Number(b.id) || 0;
-      return ta - tb;
+      return ta < tb ? -1 : ta > tb ? 1 : 0;
     });
     sorted.forEach(function (rec, idx) {
       setTimeout(function () { speakRecord(rec); }, idx * 4500);
@@ -408,7 +408,8 @@
 
     var listEl = document.getElementById('slipFeedList');
     if (listEl) {
-      listEl.innerHTML = '<p class="font-body-md text-body-md text-on-surface-variant py-6 text-center leading-relaxed">กำลังโหลดรายการของบัญชีนี้…</p>';
+      var sk = '<div class="pv-skeleton" style="height:80px"></div>';
+      listEl.innerHTML = sk + sk + sk;
     }
     var totalEl = document.getElementById('todayTotalAmount');
     if (totalEl) totalEl.textContent = '฿0.00';

@@ -33,7 +33,7 @@
 <main id="main" class="flex flex-col relative w-full pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full px-margin-mobile gap-space-md">
 
 <!-- Hero -->
-<section class="flex flex-col gap-space-sm pt-space-xs">
+<section class="flex flex-col gap-space-sm pt-space-xs" id="money-intro">
 <div class="flex items-center gap-space-xs">
 <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
 <script>document.write(PayVoxIcon('plus-circle', 'text-xl'))</script>
@@ -48,7 +48,7 @@
 </section>
 
 <!-- Form -->
-<section class="flex flex-col p-space-md rounded-2xl bg-surface-container-lowest shadow-md gap-space-sm">
+<section class="flex flex-col p-space-md rounded-2xl bg-surface-container-lowest shadow-md gap-space-sm" id="money-form">
 <form id="money-in-form" class="flex flex-col gap-space-sm">
 <label class="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface font-semibold">
 ยอดเงิน (บาท) *
@@ -75,7 +75,7 @@
 <input accept="image/*" class="w-full h-12 rounded-xl bg-surface-container font-label-md text-label-md text-on-surface-variant file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-primary-container file:text-on-primary-container file:font-semibold" id="in-file" type="file"/>
 </label>
 </form>
-<div class="action-bar grid grid-cols-2 gap-space-xs">
+<div class="action-bar grid grid-cols-2 gap-space-xs" id="money-actions">
 <button class="h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-lg active:scale-98 transition-transform disabled:opacity-60" form="money-in-form" id="btn-save" type="submit">
 <script>document.write(PayVoxIcon('floppy-disk', 'text-xl'))</script>
 <span>บันทึกเงินเข้า</span>

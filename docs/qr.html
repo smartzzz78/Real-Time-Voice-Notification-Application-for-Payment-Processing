@@ -21,7 +21,7 @@
 
 <main id="main" class="pv-main pv-main--narrow">
   <div class="pv-stack">
-    <section class="pv-card">
+    <section class="pv-card" id="qr-setup">
       <div class="pv-row">
         <span class="pv-icon-btn" aria-hidden="true"><script>document.write(PayVoxIcon('qr-code', 'text-xl'))</script></span>
         <h1 class="pv-h1" style="margin:0">สร้าง QR PromptPay</h1>
@@ -34,19 +34,20 @@
       <p class="pv-note">เลขนี้ยังใช้เป็นรหัสแยกรายการเงินเข้าด้วย (ใส่เลขเดียวกัน 2 เครื่อง = เห็นรายการเดียวกัน) • เก็บในเครื่อง ส่งไป Apps Script เพื่อกรองข้อมูล ไม่ใส่ใน QR และไม่ commit ลง Repo</p>
     </section>
 
-    <section class="pv-card">
+    <section class="pv-card" id="qr-products">
       <h2 class="pv-h2">รายการสินค้า</h2>
-      <div id="product-list" class="pv-empty">กำลังโหลดสินค้าจาก Google Sheet…</div>
+      <div id="product-list" class="pv-empty">
+        <div class="pv-skeleton" style="height:56px;margin-bottom:8px"></div>
+        <div class="pv-skeleton" style="height:56px;margin-bottom:8px"></div>
+        <div class="pv-skeleton" style="height:56px"></div>
+      </div>
       <div class="pv-summary"><span>ยอดชำระทั้งหมด</span><span class="pv-total" id="total">฿0.00</span></div>
-    </section>
-
-    <section class="pv-card pv-no-print">
-      <h2 class="pv-h2">เพิ่ม / แก้สินค้าใน Google Sheet</h2>
+      <h2 class="pv-h2" style="margin-top:16px">เพิ่ม / แก้สินค้าใน Google Sheet</h2>
       <div class="pv-row"><input class="pv-input" id="new-name" placeholder="ชื่อสินค้า เช่น ขนม"><input class="pv-input" id="new-price" inputmode="decimal" placeholder="ราคา" style="max-width:100px"></div>
       <button class="pv-btn pv-btn-primary pv-btn-block" id="btn-add" style="margin-top:8px">＋ เพิ่มสินค้า</button>
     </section>
 
-    <section class="pv-card">
+    <section class="pv-card" id="qr-preview">
       <h2 class="pv-h2">QR ชำระเงิน</h2>
       <div class="pv-qr-wrap"><div id="qrcode" class="pv-qr-box"><div class="pv-empty">กรอกเลข PromptPay และเลือกสินค้า</div></div></div>
       <p class="pv-p pv-text-center" id="qr-detail"></p>

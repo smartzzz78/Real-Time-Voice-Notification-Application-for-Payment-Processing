@@ -25,15 +25,15 @@
   </style>
 </head><body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen"><a class="pv-skip" href="#main">ข้ามไปเนื้อหาหลัก</a><div data-pv-chrome="header"></div><main id="main" class="flex flex-col relative w-full pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full px-margin-mobile gap-space-md">
 <!-- Status & Hero Fraud Shield Overview -->
-<section class="flex flex-col gap-space-sm pt-space-xs">
+<section class="flex flex-col gap-space-sm pt-space-xs" id="today-summary">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-xs">
 <div class="w-2.5 h-2.5 rounded-full bg-primary-fixed animate-ping"></div>
-<span class="font-label-md text-label-md text-primary font-semibold">BOT &amp; NDID Gateway เชื่อมต่อสด</span>
+<span class="font-label-md text-label-md text-primary font-semibold">ตรวจสอบการเชื่อมต่อ gateway</span>
 </div>
 <div class="px-2.5 py-1 rounded-full bg-surface-container-high flex items-center gap-1.5 shadow-sm">
 <script>document.write(PayVoxIcon('shield-check', 'text-primary text-sm'))</script>
-<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">กันสลิปปลอม 100%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">ตรวจสลิปซ้ำ</span>
 </div>
 </div>
 <!-- Triple Metric Grid -->
@@ -60,12 +60,35 @@
 <span class="font-label-sm text-label-sm opacity-90">ระบบตรวจจับ</span>
 </div>
 <span class="font-title-md text-title-md font-bold leading-tight">Active</span>
-<span class="font-label-sm text-label-sm text-on-primary/90">บล็อกสลิปตัดต่อ</span>
+<span class="font-label-sm text-label-sm text-on-primary/90">แจ้งสลิปต้องสงสัย</span>
+</div>
+</div>
+<!-- Today's money-in total (คำนวณจากข้อมูลจริงในชีต • รีเซ็ทเองทุกเที่ยงคืน) -->
+<div class="flex items-center justify-between gap-space-sm p-space-md rounded-2xl bg-surface-container-lowest shadow-md">
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface-variant">ยอดเงินรวมวันนี้</span>
+<span class="font-display-xl-mobile text-display-xl-mobile font-bold leading-tight text-on-surface" id="todayTotalAmount">฿0.00</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="todayTotalSub">กำลังโหลด…</span>
+</div>
+<div class="flex flex-col items-center gap-1.5 shrink-0">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary">
+<script>document.write(PayVoxIcon('wallet', 'text-2xl'))</script>
+</div>
+<div class="flex items-center gap-1">
+<button aria-label="รีเซ็ทยอดเงินรวมวันนี้" class="px-2 py-1 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold active:scale-95 transition-transform flex items-center gap-0.5" id="totalResetBtn" onclick="resetTodayTotal()" title="เริ่มนับยอดใหม่ตั้งแต่ตอนนี้ (รีเซ็ทเองทุกเที่ยงคืนอยู่แล้ว)">
+<script>document.write(PayVoxIcon('arrow-counter-clockwise', 'text-sm'))</script>
+<span>รีเซ็ท</span>
+</button>
+<button aria-label="คืนค่ายอดเงินรวมวันนี้" class="hidden flex px-2 py-1 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold active:scale-95 transition-transform items-center gap-0.5" id="totalUndoBtn" onclick="undoTodayTotal()" title="ล้างการรีเซ็ท กลับไปนับยอดทั้งวันตามเดิม">
+<script>document.write(PayVoxIcon('arrow-u-up-left', 'text-sm'))</script>
+<span>คืนค่า</span>
+</button>
+</div>
 </div>
 </div>
 </section>
 <!-- บัญชี/PromptPay ของเครื่องนี้ — รหัสเดียวกันบน 2 เครื่อง = เห็นรายการชุดเดียวกัน -->
-<section class="flex flex-col p-space-md rounded-2xl bg-surface-container-lowest shadow-md gap-space-sm">
+<section class="flex flex-col p-space-md rounded-2xl bg-surface-container-lowest shadow-md gap-space-sm" id="account-card">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-space-xs min-w-0">
 <script>document.write(PayVoxIcon('bank', 'text-xl text-primary shrink-0'))</script>
@@ -87,7 +110,7 @@
 <p class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">รหัสเดียวกัน = เห็นรายการเดียวกัน • คนละรหัส = แยกรายการ • เก็บในเครื่องและใช้เรียกข้อมูลตามบัญชี</p>
 </section>
 <!-- Slip Scanner & Quick Checker Tool -->
-<section class="flex flex-col p-space-md rounded-2xl bg-surface-container-lowest shadow-md gap-space-sm relative overflow-hidden">
+<section class="flex flex-col p-space-md rounded-2xl bg-surface-container-lowest shadow-md gap-space-sm relative overflow-hidden" id="slip-scanner">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-xs">
 <div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary">
@@ -153,7 +176,33 @@
 </label>
 </div>
 </section>
+<!-- Real-time Transaction Verification Feed Header -->
+<section class="flex flex-col gap-space-sm pt-space-xs" id="transaction-feed">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<h3 class="font-title-lg text-title-lg text-on-surface font-bold">รายการเงินเข้าล่าสุด</h3>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-bold text-primary">ล่าสุด</span>
+</div>
+<div class="flex items-center gap-3">
+<a class="flex items-center gap-1 font-label-sm text-label-sm text-primary font-semibold hover:opacity-80 active:scale-95 transition-transform" href="money-in.html">
+<script>document.write(PayVoxIcon('plus-circle', 'text-base'))</script>
+<span>เพิ่มเงินเข้า</span>
+</a>
+<button class="flex items-center gap-1 font-label-sm text-label-sm text-secondary font-semibold hover:opacity-80 active:scale-95 transition-transform" onclick="refreshSlipFeed()">
+<span id="syncIcon"><script>document.write(PayVoxIcon('arrows-clockwise', 'text-base'))</script></span>
+<span>ซิงก์ธนาคาร</span>
+</button>
+</div>
+</div>
+<!-- Feed Cards -->
+<div class="flex flex-col gap-space-sm" id="slipFeedList">
+<div class="pv-skeleton" style="height:80px" id="feedPlaceholder"></div>
+<div class="pv-skeleton" style="height:80px"></div>
+<div class="pv-skeleton" style="height:80px"></div>
+</div>
+</section>
 <!-- Live Audio Waveform & Speech Visualizer -->
+<section id="voice-banner" class="flex flex-col">
 <div class="p-3.5 rounded-xl bg-surface-container flex items-center justify-between shadow-sm transition-all duration-300" id="voiceFeedbackBanner">
 <div class="flex items-center gap-3">
 <div class="w-9 h-9 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container shrink-0" id="voiceStatusIconBox">
@@ -173,8 +222,9 @@
 <div class="w-1 bg-primary-container rounded-full"></div>
 </div>
 </div>
+</section>
 <!-- Educational / Security Alert Box: Duplicate Slip Detection Demo -->
-<section class="flex flex-col p-space-md rounded-2xl bg-error-container/30 border border-error/20 shadow-sm gap-2.5">
+<section class="flex flex-col p-space-md rounded-2xl bg-error-container/30 border border-error/20 shadow-sm gap-2.5" id="fraud-alert">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-2 text-error">
 <script>document.write(PayVoxIcon('warning', 'text-2xl'))</script>
@@ -188,58 +238,12 @@
 <div class="flex items-center justify-between pt-1">
 <div class="flex items-center gap-1.5 text-error font-label-sm text-label-sm font-semibold">
 <script>document.write(PayVoxIcon('lock-key-open', 'text-base'))</script>
-<span>ป้องกันการสูญเสียรายได้ 100%</span>
+<span>แจ้งเตือนสลิปที่ใช้ซ้ำ</span>
 </div>
 <button class="px-3 py-1.5 rounded-lg bg-error text-on-error font-label-sm text-label-sm font-bold shadow-md active:scale-95 transition-transform flex items-center gap-1" onclick="testFraudSiren()">
 <script>document.write(PayVoxIcon('bell-ringing', 'text-base'))</script>
 <span>ทดสอบเสียงสลิปปลอม</span>
 </button>
-</div>
-</section>
-<!-- Today's money-in total (คำนวณจากข้อมูลจริงในชีต • รีเซ็ทเองทุกเที่ยงคืน) -->
-<section class="flex items-center justify-between gap-space-sm p-space-md rounded-2xl bg-gradient-to-br from-[#00187c] via-[#0050d0] to-[#0b6ee6] text-white shadow-md">
-<div class="flex flex-col min-w-0">
-<span class="font-label-md text-label-md text-white/80">ยอดเงินรวมวันนี้</span>
-<span class="font-display-xl-mobile text-display-xl-mobile font-bold leading-tight" id="todayTotalAmount">฿0.00</span>
-<span class="font-label-sm text-label-sm text-white/90" id="todayTotalSub">กำลังโหลด…</span>
-</div>
-<div class="flex flex-col items-center gap-1.5 shrink-0">
-<div class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center">
-<script>document.write(PayVoxIcon('wallet', 'text-2xl'))</script>
-</div>
-<div class="flex items-center gap-1">
-<button aria-label="รีเซ็ทยอดเงินรวมวันนี้" class="px-2 py-1 rounded-lg bg-white/15 font-label-sm text-label-sm font-semibold active:scale-95 transition-transform flex items-center gap-0.5" id="totalResetBtn" onclick="resetTodayTotal()" title="เริ่มนับยอดใหม่ตั้งแต่ตอนนี้ (รีเซ็ทเองทุกเที่ยงคืนอยู่แล้ว)">
-<script>document.write(PayVoxIcon('arrow-counter-clockwise', 'text-sm'))</script>
-<span>รีเซ็ท</span>
-</button>
-<button aria-label="คืนค่ายอดเงินรวมวันนี้" class="hidden flex px-2 py-1 rounded-lg bg-white/15 font-label-sm text-label-sm font-semibold active:scale-95 transition-transform items-center gap-0.5" id="totalUndoBtn" onclick="undoTodayTotal()" title="ล้างการรีเซ็ท กลับไปนับยอดทั้งวันตามเดิม">
-<script>document.write(PayVoxIcon('arrow-u-up-left', 'text-sm'))</script>
-<span>คืนค่า</span>
-</button>
-</div>
-</div>
-</section>
-<!-- Real-time Transaction Verification Feed Header -->
-<section class="flex flex-col gap-space-sm pt-space-xs">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<h3 class="font-title-lg text-title-lg text-on-surface font-bold">รายการเงินเข้าล่าสุด</h3>
-<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm font-bold text-primary">ล่าสุด</span>
-</div>
-<div class="flex items-center gap-3">
-<a class="flex items-center gap-1 font-label-sm text-label-sm text-primary font-semibold hover:opacity-80 active:scale-95 transition-transform" href="money-in.html">
-<script>document.write(PayVoxIcon('plus-circle', 'text-base'))</script>
-<span>เพิ่มเงินเข้า</span>
-</a>
-<button class="flex items-center gap-1 font-label-sm text-label-sm text-secondary font-semibold hover:opacity-80 active:scale-95 transition-transform" onclick="refreshSlipFeed()">
-<span id="syncIcon"><script>document.write(PayVoxIcon('arrows-clockwise', 'text-base'))</script></span>
-<span>ซิงก์ธนาคาร</span>
-</button>
-</div>
-</div>
-<!-- Feed Cards -->
-<div class="flex flex-col gap-space-sm" id="slipFeedList">
-<p class="font-body-md text-body-md text-on-surface-variant py-6 text-center leading-relaxed" id="feedPlaceholder">กำลังโหลดรายการเงินเข้า…</p>
 </div>
 </section>
 <!-- Slip Detail & Verification Evidence Modal / Card Backdrop -->
