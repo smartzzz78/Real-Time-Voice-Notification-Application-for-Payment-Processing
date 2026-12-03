@@ -50,6 +50,14 @@ body, .pv-body {
 .pv-pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.pv-skip {
+  position: fixed; left: 8px; top: 8px; z-index: 60;
+  transform: translateY(-200%);
+  background: var(--pv-primary); color: var(--pv-on-primary);
+  padding: 8px 12px; border-radius: 8px;
+  font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.pv-skip:focus { transform: translateY(0); }
 
 /* ---------- Header ---------- */
 .pv-header {

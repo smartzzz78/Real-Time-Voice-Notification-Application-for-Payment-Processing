@@ -1,9 +1,9 @@
 <!-- ตรวจสอบสลิปแท้ & ป้องกันสลิปปลอม (Slip Verify) - แก้ไขบัคสมบูรณ์ -->
 <!DOCTYPE html>
 
-<html class="dark" lang="th"><head><title>PayVox — ตรวจสลิปและเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ตรวจสลิปโอนเงิน รับแจ้งเตือนยอดเงินเข้าและดูรายการล่าสุดใน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=8" rel="stylesheet"/>
-<link rel="manifest" href="manifest.webmanifest"/><meta name="theme-color" content="#0050d0"/><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
-<style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#f4f8ff;color:#0b1f4d;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
+<html lang="th"><head><title>PayVox — ตรวจสลิปและเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ตรวจสลิปโอนเงิน รับแจ้งเตือนยอดเงินเข้าและดูรายการล่าสุดใน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=8" rel="stylesheet"/>
+<link rel="manifest" href="manifest.webmanifest"/><meta name="theme-color" content="#2f6fd0"/><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#f8fbff;color:#132a52;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
 @keyframes soundwave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
 .wave-active div:nth-child(1) { animation: soundwave 0.5s infinite ease-in-out; }
 .wave-active div:nth-child(2) { animation: soundwave 0.4s infinite ease-in-out 0.1s; }
@@ -556,7 +556,7 @@
       speakThai(moneyInSpeech(150));
     }, 280);
 
-    showToast('ทดสอบระบบเสียงสลิปแท้', 'ตรวจสลิปแท้ 100% เงินเข้า 150 บาท จาก คุณกิตติศักดิ์', false);
+    showToast('ทดสอบระบบเสียง', 'ระบบพูดยอดเงินเข้าทำงาน', false);
   }
 
   // 4. ปุ่ม 'สแกน QR Code', 'เปิดกล้องตรวจ', 'เลือกรูปสลิป'
@@ -590,7 +590,7 @@
         speakThai(moneyInSpeech(150));
       }, 300);
 
-      showToast('ตรวจสอบสลิปสำเร็จ 100%', 'เงินเข้า 150 บาท จาก คุณกิตติศักดิ์ ร. (K PLUS)', false);
+      showToast('ตรวจสอบสลิปสำเร็จ', 'เงินเข้า 150 บาท', false);
 
       setTimeout(() => {
         openSlipModal('2023112414285192', '150.00', 'คุณกิตติศักดิ์ ร.', 'กสิกรไทย (K PLUS)', 'วันนี้, 14:28:45 น.', 'xxx-x-x1482-9');
@@ -723,7 +723,7 @@
     setTimeout(() => {
       syncIcon.classList.remove('animate-spin');
       playHarmonicDingDong();
-      showToast('ซิงก์สมบูรณ์', 'รายการสลิปทั้งหมดเป็นข้อมูลล่าสุด 100%', false);
+      showToast('ซิงก์สมบูรณ์', 'รายการล่าสุดถูกโหลดแล้ว', false);
     }, 700);
   }
 
@@ -734,7 +734,7 @@
     setTimeout(() => {
       speakThai('ระบบพร้อมเพย์และเครื่องตรวจสลิปพร้อมใช้งานค่ะ');
     }, 260);
-    showToast('ทดสอบระบบเสียง', 'ระบบตรวจสลิปแท้ 100% ออนไลน์และพร้อมเปล่งเสียง', false);
+    showToast('ทดสอบระบบเสียง', 'ระบบพร้อมใช้งานและเปล่งเสียงได้', false);
   };
 
   // ---- เลือกบัญชี/PromptPay ของเครื่องนี้ (แยกรายการเงินเข้า) ----
@@ -780,7 +780,7 @@
 </script></main><div data-pv-chrome="footer"></div><div data-pv-chrome="nav"></div><script>PayVoxChrome.mount({ title: 'Slip Verify', active: 'slip', showSound: true });</script><script src="js/config.js?v=1"></script>
 <script src="js/account.js?v=1"></script>
 <script src="js/api.js?v=2"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 <script>
   // ลงทะเบียน service worker เพื่อให้ติดตั้งเป็นแอป (PWA/APK) ได้
   if ('serviceWorker' in navigator) {

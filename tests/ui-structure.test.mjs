@@ -38,6 +38,7 @@ test('header ไม่มีภาพและทุกหน้าใช้ chr
     assert.match(html, /class="pv-skip"/);
     assert.doesNotMatch(html, /<header[\s\S]*?<img/);
   }
+  assert.doesNotMatch(readFileSync('docs/js/chrome.js', 'utf8'), /<img/);
 });
 
 test('nav ระบุหน้าปัจจุบันถูกต้อง', () => {
@@ -57,6 +58,7 @@ test('version และ cache ใหม่', () => {
   }
   assert.match(index, /js\/theme\.js\?v=5/);
   assert.match(money, /js\/theme\.js\?v=5/);
+  assert.match(index, /js\/app\.js\?v=10/);
   assert.match(sw, /payvox-v1\.2\.17-calm/);
 });
 

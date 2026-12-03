@@ -5,20 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="ไม่พบหน้าที่คุณต้องการใน PayVox">
   <meta property="og:image" content="icons/icon-512.png">
-  <meta name="theme-color" content="#f8fbff">
-  <title>ไม่พบหน้านี้ - PayVox</title>
-  <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/payvox.css?v=8">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="js/icons.js?v=1"></script>
-  <script src="js/chrome.js?v=1"></script>
+  <meta name="theme-color" content="#2f6fd0">
+  <title>ไม่พบหน้านี้ — PayVox</title>
+  <script>
+    (function () {
+      var repo = 'Real-Time-Voice-Notification-Application-for-Payment-Processing';
+      var first = location.pathname.split('/').filter(Boolean)[0] || '';
+      var base = first === repo ? '/' + repo + '/' : '/';
+      document.write('<base href="' + base + '">');
+      document.write('<link rel="icon" type="image/png" href="icons/icon-192.png">');
+      document.write('<link rel="stylesheet" href="css/payvox.css?v=8">');
+      document.write('<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">');
+      document.write('<script src="js/icons.js?v=1"><\/script>');
+      document.write('<script src="js/chrome.js?v=1"><\/script>');
+    })();
+  </script>
 </head>
-<body class="bg-surface text-on-surface font-body-md flex flex-col min-h-screen">
-  <a class="pv-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+<body class="pv-body">
   <div data-pv-chrome="header"></div>
-  <main id="main" class="pv-page" style="max-width:760px;">
+  <main id="main" class="pv-main pv-main--narrow">
     <section class="pv-card" style="text-align:center; padding:32px 20px; display:flex; flex-direction:column; gap:16px; align-items:center;">
-      <div style="width:64px; height:64px; border-radius:20px; background:var(--pv-primary-container); color:var(--pv-primary); display:flex; align-items:center; justify-content:center;">
+      <div style="width:64px; height:64px; border-radius:20px; font-size:32px; background:var(--pv-primary-container); color:var(--pv-primary); display:flex; align-items:center; justify-content:center;">
         <script>document.write(PayVoxIcon('shield-check', 'text-2xl'));</script>
       </div>
       <div>
