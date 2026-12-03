@@ -77,6 +77,7 @@ test('มี meta, 404 และลิงก์กฎหมาย', () => {
   for (const html of [index, qr, money]) {
     assert.match(html, /name="description"/);
     assert.match(html, /property="og:image"/);
+    assert.match(html, /rel="icon"[^>]+icons\/icon-192\.png/);
   }
   // ลิงก์กฎหมายอยู่ใน footer ที่ chrome.js render
   const chrome = readFileSync('docs/js/chrome.js', 'utf8');
