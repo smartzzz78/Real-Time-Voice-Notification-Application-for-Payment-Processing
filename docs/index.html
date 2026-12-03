@@ -1,7 +1,7 @@
 <!-- ตรวจสอบสลิปแท้ & ป้องกันสลิปปลอม (Slip Verify) - แก้ไขบัคสมบูรณ์ -->
 <!DOCTYPE html>
 
-<html lang="th"><head><title>PayVox — ตรวจสลิปและเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ตรวจสลิปโอนเงิน รับแจ้งเตือนยอดเงินเข้าและดูรายการล่าสุดใน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=11" rel="stylesheet"/>
+<html lang="th"><head><title>PayVox — ตรวจสลิปและเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ตรวจสลิปโอนเงิน รับแจ้งเตือนยอดเงินเข้าและดูรายการล่าสุดใน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=12" rel="stylesheet"/>
 <link rel="manifest" href="manifest.webmanifest"/><meta name="theme-color" content="#245bb0"/><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/><link rel="icon" type="image/png" href="icons/icon-192.png"/>
 <style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#f8fbff;color:#132a52;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
 @keyframes soundwave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
@@ -75,7 +75,7 @@
 <script>document.write(PayVoxIcon('wallet', 'text-2xl'))</script>
 </div>
 <div class="flex items-center gap-1">
-<button aria-label="รีเซ็ทยอดเงินรวมวันนี้" class="px-2 py-1 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold active:scale-95 transition-transform flex items-center gap-0.5" id="totalResetBtn" onclick="resetTodayTotal()" title="เริ่มนับยอดใหม่ตั้งแต่ตอนนี้ (รีเซ็ทเองทุกเที่ยงคืนอยู่แล้ว)">
+<button aria-label="รีเซ็ทยอดเงินรวมวันนี้" class="pv-touch-target px-2 py-1 rounded-lg bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold active:scale-95 transition-transform flex items-center gap-0.5" id="totalResetBtn" onclick="resetTodayTotal()" title="เริ่มนับยอดใหม่ตั้งแต่ตอนนี้ (รีเซ็ทเองทุกเที่ยงคืนอยู่แล้ว)">
 <script>document.write(PayVoxIcon('arrow-counter-clockwise', 'text-sm'))</script>
 <span>รีเซ็ท</span>
 </button>
@@ -97,7 +97,7 @@
 <span class="font-label-sm text-label-sm text-on-surface-variant truncate" id="accountCurrent">บัญชีหลัก</span>
 </div>
 </div>
-<button id="btnEditAccount" class="px-2 py-1 rounded-lg bg-surface-container font-label-sm text-label-sm text-primary font-semibold active:scale-95 transition-transform shrink-0" onclick="toggleAccountEditor()">เปลี่ยน</button>
+<button id="btnEditAccount" class="pv-touch-target px-2 py-1 rounded-lg bg-surface-container font-label-sm text-label-sm text-primary font-semibold active:scale-95 transition-transform shrink-0" onclick="toggleAccountEditor()">เปลี่ยน</button>
 </div>
 <div id="accountEditor" class="hidden flex flex-col gap-2">
 <label class="font-label-sm text-label-sm text-on-surface-variant" for="accountKeyInput">เลข PromptPay / บัญชี (ใส่เลขเดียวกันบน 2 เครื่องเพื่อแชร์รายการ)</label>

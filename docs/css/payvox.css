@@ -110,7 +110,7 @@ body, .pv-body {
   object-fit: cover; flex: none;
 }
 .pv-icon-btn {
-  width: 36px; height: 36px; border: 1px solid var(--pv-outline-variant); border-radius: 10px;
+  width: 44px; height: 44px; border: 1px solid var(--pv-outline-variant); border-radius: 12px;
   background: transparent; color: var(--pv-on-surface);
   font-size: 20px;
   display: inline-flex; align-items: center; justify-content: center;
@@ -180,6 +180,10 @@ body, .pv-body {
 .pv-qty { width: 68px; padding: 8px; text-align: center; }
 
 /* ---------- Button ---------- */
+.pv-touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
 button:not(:disabled) {
   transition: transform var(--pv-duration-move) var(--pv-ease-out);
 }

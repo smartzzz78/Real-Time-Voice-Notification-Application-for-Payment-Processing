@@ -54,14 +54,14 @@ test('nav ระบุหน้าปัจจุบันถูกต้อง'
 
 test('version และ cache ใหม่', () => {
   for (const html of [index, qr, money]) {
-    assert.match(html, /css\/payvox\.css\?v=11/);
+    assert.match(html, /css\/payvox\.css\?v=12/);
     assert.match(html, /js\/icons\.js\?v=1/);
     assert.match(html, /js\/chrome\.js\?v=1/);
   }
   assert.match(index, /js\/theme\.js\?v=6/);
   assert.match(money, /js\/theme\.js\?v=6/);
   assert.match(index, /js\/app\.js\?v=10/);
-  assert.match(sw, /payvox-v1\.2\.20-calm/);
+  assert.match(sw, /payvox-v1\.2\.21-calm-touch/);
   assert.match(manifest, /"theme_color":\s*"#245bb0"/);
   assert.match(notFound, /theme-color" content="#245bb0"/);
 });
@@ -81,6 +81,9 @@ test('มี meta, 404 และลิงก์กฎหมาย', () => {
     assert.match(html, /class="[^"]*\bpv-calm-modern\b/);
   }
   assert.match(notFound, /class="[^"]*\bpv-calm-modern\b/);
+  assert.match(notFound, /class="pv-skip"[^>]+href="#main"/);
+  assert.match(index, /class="[^"]*\bpv-touch-target\b[^"]*"[^>]+id="totalResetBtn"/);
+  assert.match(index, /id="btnEditAccount"[^>]+class="[^"]*\bpv-touch-target\b/);
   // ลิงก์กฎหมายอยู่ใน footer ที่ chrome.js render
   const chrome = readFileSync('docs/js/chrome.js', 'utf8');
   assert.match(chrome, /https:\/\/github\.com\/[^"'\s]*SECURITY\.md/);

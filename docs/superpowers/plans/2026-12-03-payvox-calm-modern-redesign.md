@@ -74,4 +74,3 @@
 - [ ] รัน Lighthouse accessibility/best practices/SEO
 - [ ] รัน `git diff --check` และ `npm test`
 - [ ] อัปเดต Service Worker cache name หาก shared CSS เปลี่ยน และ commit งานด้วยข้อความ `feat: refresh PayVox calm modern UI`
-

@@ -60,6 +60,11 @@ test('shared controls มี subtle lift และ reduced-motion guard', () => 
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.pv-btn[\s\S]*?transition:\s*none/);
 });
 
+test('interactive controls มี touch target อย่างน้อย 44px', () => {
+  assert.match(css, /\.pv-icon-btn\s*\{[\s\S]*?width:\s*44px; height:\s*44px/);
+  assert.match(css, /\.pv-touch-target\s*\{[\s\S]*?min-width:\s*44px;[\s\S]*?min-height:\s*44px/);
+});
+
 test('spacing และ radius อยู่ใน scale', () => {
   for (const v of ['2px', '4px', '8px', '12px', '16px', '24px', '32px', '40px', '48px', '64px', '80px', '96px']) {
     assert.match(theme, new RegExp(`"${v.slice(0, -2)}rem"|${v}`));
