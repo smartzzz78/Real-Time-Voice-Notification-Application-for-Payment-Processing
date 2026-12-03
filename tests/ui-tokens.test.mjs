@@ -18,6 +18,11 @@ test('primary text บน surface-container ผ่าน contrast ขั้น�
   assert.match(theme, /primary:\s*"#245bb0"/);
 });
 
+test('secondary text บนพื้นสว่างผ่าน contrast ขั้นต่ำ', () => {
+  assert.match(css, /--pv-secondary:\s*#2f6a9f/);
+  assert.match(theme, /secondary:\s*"#2f6a9f"/);
+});
+
 test('ไม่มี gradient ใน token files', () => {
   assert.doesNotMatch(css, /gradient/i);
   assert.doesNotMatch(theme, /gradient/i);

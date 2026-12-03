@@ -11,7 +11,7 @@ tailwind.config = {
         "primary-fixed": "#a9d0ff",
         "on-primary": "#ffffff",
         "on-primary-container": "#132a52",
-        secondary: "#3f7fbf",
+        secondary: "#2f6a9f",
         "secondary-container": "#e8f2ff",
         "secondary-container-hover": "#d9eaff",
         "secondary-fixed": "#e8f2ff",
