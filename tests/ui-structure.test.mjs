@@ -54,14 +54,14 @@ test('nav ระบุหน้าปัจจุบันถูกต้อง'
 
 test('version และ cache ใหม่', () => {
   for (const html of [index, qr, money]) {
-    assert.match(html, /css\/payvox\.css\?v=9/);
+    assert.match(html, /css\/payvox\.css\?v=10/);
     assert.match(html, /js\/icons\.js\?v=1/);
     assert.match(html, /js\/chrome\.js\?v=1/);
   }
   assert.match(index, /js\/theme\.js\?v=6/);
   assert.match(money, /js\/theme\.js\?v=6/);
   assert.match(index, /js\/app\.js\?v=10/);
-  assert.match(sw, /payvox-v1\.2\.18-a11y/);
+  assert.match(sw, /payvox-v1\.2\.19-lift/);
   assert.match(manifest, /"theme_color":\s*"#245bb0"/);
   assert.match(notFound, /theme-color" content="#245bb0"/);
 });

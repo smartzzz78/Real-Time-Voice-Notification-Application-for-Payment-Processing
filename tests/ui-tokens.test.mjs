@@ -41,6 +41,14 @@ test('motion ใช้ curve เดียว', () => {
   assert.match(css, /\.pv-skeleton/);
 });
 
+test('shared controls มี subtle lift และ reduced-motion guard', () => {
+  assert.match(css, /button:not\(:disabled\):hover\s*\{[^}]*transform:\s*translateY\(-2px\)\s*scale\(1\.02\)/s);
+  assert.match(css, /\.pv-btn:hover\s*\{[^}]*transform:\s*translateY\(-2px\)\s*scale\(1\.02\)/s);
+  assert.match(css, /\.pv-btn:active\s*\{[^}]*transform:\s*translateY\(0\)\s*scale\(\.98\)/s);
+  assert.match(css, /\.pv-icon-btn:hover\s*\{[^}]*transform:\s*translateY\(-2px\)\s*scale\(1\.02\)/s);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.pv-btn[\s\S]*?transition:\s*none/);
+});
+
 test('spacing และ radius อยู่ใน scale', () => {
   for (const v of ['2px', '4px', '8px', '12px', '16px', '24px', '32px', '40px', '48px', '64px', '80px', '96px']) {
     assert.match(theme, new RegExp(`"${v.slice(0, -2)}rem"|${v}`));
