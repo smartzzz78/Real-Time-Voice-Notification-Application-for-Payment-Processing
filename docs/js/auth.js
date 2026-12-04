@@ -72,6 +72,12 @@
     signIn: function signIn() {
       var url = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
       if (url) {
+        // Hosted HtmlService pages still open the web-app authorization route
+        // in a new tab; focus then retries the in-memory bridge session.
+        if (window.PAYVOX_APPS_SCRIPT_HOSTED === true) {
+          window.open(url + '?action=bootstrap', '_blank', 'noopener');
+          return;
+        }
         window.open(url + '?action=bootstrap', '_blank', 'noopener');
       }
     },

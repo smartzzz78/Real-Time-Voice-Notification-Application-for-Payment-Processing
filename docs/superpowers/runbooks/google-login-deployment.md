@@ -30,8 +30,24 @@ clasp push
 clasp deploy --description "google-login-personal-sheet"
 ```
 
-ถ้า URL deployment เปลี่ยน ให้อัปเดต `docs/js/config.js` ด้วย URL ใหม่
-แล้ว deploy GitHub Pages อีกครั้ง
+เปิด **Apps Script Web App URL** เป็น production entry point:
+
+```text
+https://script.google.com/macros/s/DEPLOYMENT_ID/exec
+```
+
+หน้าหลักใช้ `?page=index` โดยอัตโนมัติ และรองรับ `?page=qr` กับ
+`?page=money-in` หน้า hosted เรียก `clientRequest` ผ่าน
+`google.script.run` แทน `fetch` จึงไม่ติด CORS
+
+GitHub Pages ยังคงใช้เป็น fallback/preview และเรียก API แบบ `fetch` ตามเดิม
+แต่ไม่ควรใช้เป็น production entry point ของ login flow
+
+ใน Apps Script hosted mode ไม่ลงทะเบียน Service Worker เพราะหน้าอยู่ใน
+HtmlService sandbox; PWA/service worker ให้ใช้เฉพาะ GitHub Pages fallback
+
+ถ้า deployment URL เปลี่ยน ให้อัปเดต `docs/js/config.js` และ
+`HOSTED_FRONTEND_BASE`/เอกสารที่เกี่ยวข้อง แล้ว deploy ใหม่
 
 ## Acceptance test: บัญชี A และบัญชี B
 
@@ -55,4 +71,3 @@ resource ownership ชัดเจนก่อน production; ห้ามลด
 
 ผู้ใช้ใหม่จะไม่เห็นข้อมูลจาก shared/legacy Spreadsheet และระบบจะไม่ย้ายข้อมูล
 เดิมอัตโนมัติ การ migrate ต้องยืนยันเจ้าของข้อมูลและทำเป็นงานแยก
-
