@@ -19,6 +19,8 @@ test('auth module bootstraps an in-memory session and exposes sign-in state', ()
   assert.match(auth, /window\.PayVoxAuth/);
   assert.match(auth, /bootstrap\s*:/);
   assert.match(auth, /signIn\s*:\s*function/);
+  assert.match(auth, /window\.open/);
+  assert.match(auth, /addEventListener\(['"]focus['"]/);
   assert.match(auth, /AUTH_REQUIRED/);
   assert.doesNotMatch(auth, /localStorage/);
 });

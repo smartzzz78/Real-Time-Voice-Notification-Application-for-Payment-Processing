@@ -35,7 +35,7 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function bootstrap() {
+  function bootstrapRequest() {
     setStatus({ status: 'loading', session: null, error: null });
     return window.Api.rawRequest('bootstrap').then(function (session) {
       setStatus({ status: 'authenticated', session: session, error: null });
@@ -48,11 +48,15 @@
     });
   }
 
-  var ready = bootstrap();
+  var ready = bootstrapRequest();
 
   window.PayVoxAuth = {
     ready: ready,
-    bootstrap: bootstrap,
+    bootstrap: function bootstrap() {
+      ready = bootstrapRequest();
+      window.PayVoxAuth.ready = ready;
+      return ready;
+    },
     require: function require() {
       return ready.then(function () { return true; });
     },
@@ -61,7 +65,9 @@
     },
     signIn: function signIn() {
       var url = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
-      if (url) window.location.href = url + '?action=bootstrap';
+      if (url) {
+        window.open(url + '?action=bootstrap', '_blank', 'noopener');
+      }
     },
     signOut: function signOut() {
       state = { status: 'unauthenticated', session: null, error: null };
@@ -74,4 +80,10 @@
       };
     }
   };
+
+  window.addEventListener('focus', function () {
+    if (!window.PayVoxAuth.isAuthenticated()) {
+      window.PayVoxAuth.bootstrap().catch(function () {});
+    }
+  });
 })();
