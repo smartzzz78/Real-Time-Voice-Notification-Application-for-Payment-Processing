@@ -18,7 +18,7 @@
  *   POST { action: 'deleteProduct', payload:{} }    -> ลบสินค้า
  */
 
-var GET_ACTIONS = { ping: true, list: true, summary: true, listProducts: true };
+var GET_ACTIONS = { ping: true, bootstrap: true, session: true, list: true, summary: true, listProducts: true };
 var POST_ACTIONS = {
   create: true, upload: true, notify: true, resetSummary: true,
   saveProduct: true, deleteProduct: true
@@ -53,7 +53,15 @@ function handleRequest_(e, method) {
       throw new Error('Action นี้ใช้ GET ได้อย่างเดียว: ' + action);
     }
 
+    // ทุก action ต้องผูกกับผู้ใช้ Google ปัจจุบัน
+    // token ของ notify เป็นการยืนยันอุปกรณ์เพิ่มเติม ไม่ใช่ตัวแทน Google session
+    requireAuthenticatedUser_();
+
     switch (action) {
+      case 'bootstrap':
+      case 'session':
+        data = bootstrapSession_();
+        break;
       case 'ping':
         data = ping_();
         break;
@@ -90,7 +98,11 @@ function handleRequest_(e, method) {
 
     return jsonResponse_({ ok: true, data: data });
   } catch (err) {
-    return jsonResponse_({ ok: false, error: err.message || String(err) });
+    return jsonResponse_({
+      ok: false,
+      code: err.code || (String(err.message || '').indexOf('AUTH_REQUIRED:') === 0 ? 'AUTH_REQUIRED' : 'API_ERROR'),
+      error: err.message || String(err)
+    });
   }
 }
 
@@ -142,27 +154,11 @@ function setupDatabase() {
 }
 
 function getConfig_() {
-  var props = PropertiesService.getScriptProperties();
-  var spreadsheetId = props.getProperty('SPREADSHEET_ID') || '';
-  var ss = null;
-
-  if (spreadsheetId) {
-    ss = SpreadsheetApp.openById(spreadsheetId);
-  } else {
-    // สคริปต์นี้ผูกกับ Google Sheet อยู่แล้ว -> ใช้ไฟล์นั้น ไม่สร้างใหม่
-    ss = SpreadsheetApp.getActiveSpreadsheet();
-  }
-
-  if (!ss) {
-    throw new Error(
-      'ไม่พบสเปรดชีต: ใช้สคริปต์ที่ผูกกับ Google Sheet หรือตั้ง SPREADSHEET_ID ใน Script Properties'
-    );
-  }
-
+  var resource = getUserResource_();
   return {
-    spreadsheet: ss,
-    spreadsheetId: ss.getId(),
-    spreadsheetUrl: ss.getUrl(),
-    sheetName: props.getProperty('SHEET_NAME') || ''
+    spreadsheet: resource.spreadsheet,
+    spreadsheetId: resource.spreadsheetId,
+    spreadsheetUrl: resource.spreadsheetUrl,
+    sheetName: resource.sheetName
   };
 }
