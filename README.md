@@ -19,6 +19,18 @@
 ไอคอนทั้งหมดเป็น **Material Symbols แบบ self-host** (`docs/fonts/`, subset ~10 KB) จึงไม่โหลดจาก `fonts.googleapis.com` และถูก service worker cache ร่วมกับเว็บ
 UI ทั้ง 3 หน้าใช้คอมโพเนนต์/โทนสีเดียวกันจาก `docs/css/payvox.css` และ `docs/js/theme.js` (แก้ที่เดียว อัปเดตทุกหน้า)
 
+## Google Login และข้อมูลส่วนตัว
+
+- ทุกหน้าต้อง **เข้าสู่ระบบด้วย Google** ก่อนอ่านหรือเขียนข้อมูล
+- Apps Script ใช้ `USER_ACCESSING` และ `Session.getActiveUser()` เป็นขอบเขตสิทธิ์
+- การ login ครั้งแรกจะสร้าง Google Spreadsheet และโฟลเดอร์ Drive ส่วนตัวให้อัตโนมัติ
+- `UserProperties` จำ resource เดิมของผู้ใช้ จึงไม่สร้างไฟล์ซ้ำเมื่อกลับมาใช้งาน
+- PromptPay/`account` เป็นเพียงตัวกรองรายการ ไม่ใช่ authentication หรือสิทธิ์เข้าถึง
+- frontend ไม่เก็บ Google access token หรือ refresh token ใน `localStorage`
+- ข้อมูล legacy/shared จะไม่ถูกย้ายเข้า personal Spreadsheet อัตโนมัติ
+- รายละเอียด deployment และการทดสอบด้วย 2 บัญชีอยู่ที่
+  `docs/superpowers/runbooks/google-login-deployment.md`
+
 ## แยกรายการเงินเข้าตามบัญชี/PromptPay
 
 - หน้าหลักมีช่อง **"บัญชีของเครื่องนี้"** → กด **เปลี่ยน** แล้วใส่เลข PromptPay/บัญชี

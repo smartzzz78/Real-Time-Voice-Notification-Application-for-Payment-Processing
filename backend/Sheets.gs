@@ -27,8 +27,7 @@ function normalizeAccountKey_(value) {
 }
 
 function getSpreadsheet_() {
-  // getConfig_() รองรับทั้ง SPREADSHEET_ID และสคริปต์ที่ผูกกับชีตอยู่แล้ว
-  return getConfig_().spreadsheet;
+  return getUserResource_().spreadsheet;
 }
 
 /**
@@ -37,12 +36,12 @@ function getSpreadsheet_() {
  * 2) ไม่งั้นใช้ชีตแรกของสเปรดชีตที่ผูกกับสคริปต์
  */
 function getSheet_() {
-  var config = getConfig_();
-  var ss = config.spreadsheet;
+  var resource = getUserResource_();
+  var ss = resource.spreadsheet;
   var sheet = null;
 
-  if (config.sheetName) {
-    sheet = ss.getSheetByName(config.sheetName);
+  if (resource.sheetName) {
+    sheet = ss.getSheetByName(resource.sheetName);
     if (!sheet) {
       // ถ้าระบุชื่อไว้แต่ไม่มีชีตนั้น ให้กลับไปใช้ชีตแรก ไม่สร้างชีตใหม่
       sheet = null;
@@ -158,7 +157,7 @@ function resetAtPropName_(accountKey) {
 }
 
 function getTotalResetAt_(accountKey) {
-  var raw = PropertiesService.getScriptProperties().getProperty(resetAtPropName_(accountKey));
+  var raw = PropertiesService.getUserProperties().getProperty(resetAtPropName_(accountKey));
   if (!raw) return null;
   var d = new Date(raw);
   return isNaN(d.getTime()) ? null : d;
@@ -172,7 +171,7 @@ function getTotalResetAt_(accountKey) {
  */
 function resetSummary_(payload, accountParam) {
   payload = payload || {};
-  var props = PropertiesService.getScriptProperties();
+  var props = PropertiesService.getUserProperties();
   var propName = resetAtPropName_(accountParam);
   var undo = payload.undo === true || String(payload.undo) === 'true';
 

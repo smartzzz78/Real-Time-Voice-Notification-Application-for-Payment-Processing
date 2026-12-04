@@ -335,3 +335,45 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
   .pv-card { box-shadow: none; break-inside: avoid; }
   body, .pv-body { background: #fff; color: #000; }
 }
+html.pv-auth-pending main,
+html.pv-auth-required main {
+  visibility: hidden;
+}
+
+.pv-auth-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 48vw;
+  color: var(--pv-on-surface-variant);
+  font-size: 12px;
+}
+
+.pv-auth-email {
+  max-width: 22vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pv-auth-action {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--pv-outline-variant);
+  border-radius: 10px;
+  background: var(--pv-surface-container-lowest);
+  color: var(--pv-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .pv-auth-status {
+    max-width: 52vw;
+  }
+
+  .pv-auth-email {
+    max-width: 28vw;
+  }
+}
