@@ -61,7 +61,7 @@ test('version และ cache ใหม่', () => {
   assert.match(index, /js\/theme\.js\?v=6/);
   assert.match(money, /js\/theme\.js\?v=6/);
   assert.match(index, /js\/app\.js\?v=10/);
-  assert.match(sw, /payvox-v1\.2\.21-calm-touch/);
+  assert.match(sw, /payvox-v1\.2\.2[2-9]-calm-touch/);
   assert.match(manifest, /"theme_color":\s*"#245bb0"/);
   assert.match(notFound, /theme-color" content="#245bb0"/);
 });
