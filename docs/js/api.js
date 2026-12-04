@@ -9,7 +9,35 @@
     return url;
   }
 
+  function isHosted() {
+    return window.PAYVOX_APPS_SCRIPT_HOSTED === true &&
+      window.google && window.google.script && window.google.script.run;
+  }
+
+  function bridgeRequest(action, payload, params) {
+    return new Promise(function (resolve, reject) {
+      var runner = window.google.script.run
+        .withSuccessHandler(function (json) {
+          if (!json || !json.ok) {
+            var error = new Error((json && json.error) || 'เกิดข้อผิดพลาดไม่ทราบสาเหตุ');
+            error.code = (json && json.code) || 'API_ERROR';
+            reject(error);
+            return;
+          }
+          resolve(json.data);
+        })
+        .withFailureHandler(function (error) {
+          var failure = new Error(error && error.message ? error.message : String(error));
+          failure.code = 'API_ERROR';
+          reject(failure);
+        });
+      runner.clientRequest(action, payload || {}, params || {});
+    });
+  }
+
   async function rawRequest(action, payload, params) {
+    if (isHosted()) return bridgeRequest(action, payload, params);
+
     var url = getApiUrl();
     var res;
 

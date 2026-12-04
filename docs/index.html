@@ -784,7 +784,7 @@
 <script src="js/app.js?v=10"></script>
 <script>
   // ลงทะเบียน service worker เพื่อให้ติดตั้งเป็นแอป (PWA/APK) ได้
-  if ('serviceWorker' in navigator) {
+  if (!window.PAYVOX_APPS_SCRIPT_HOSTED && 'serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () { /* ไม่เป็นไร */ });
     });
