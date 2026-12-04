@@ -70,6 +70,8 @@ function getUserResource_() {
 
 function bootstrapSession_() {
   var resource = getUserResource_();
+  getSheet_();
+  ensureProductsSheet_();
   return {
     authenticated: true,
     email: resource.email,

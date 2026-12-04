@@ -6,6 +6,7 @@
   'use strict';
 
   var state = { status: 'loading', session: null, error: null };
+  var generation = 0;
   var listeners = [];
 
   function setStatus(next) {
@@ -58,6 +59,11 @@
       return ready;
     },
     require: function require() {
+      if (!window.PayVoxAuth.isAuthenticated() && state.status !== 'loading') {
+        var authError = new Error('AUTH_REQUIRED: กรุณาเข้าสู่ระบบด้วย Google ก่อนใช้งาน PayVox');
+        authError.code = 'AUTH_REQUIRED';
+        return Promise.reject(authError);
+      }
       return ready.then(function () { return true; });
     },
     isAuthenticated: function isAuthenticated() {
@@ -70,6 +76,7 @@
       }
     },
     signOut: function signOut() {
+      generation += 1;
       state = { status: 'unauthenticated', session: null, error: null };
       setStatus(state);
     },

@@ -8,6 +8,8 @@ const api = readFileSync('docs/js/api.js', 'utf8');
 const auth = existsSync('docs/js/auth.js') ? readFileSync('docs/js/auth.js', 'utf8') : '';
 const chrome = readFileSync('docs/js/chrome.js', 'utf8');
 const app = readFileSync('docs/js/app.js', 'utf8');
+const qr = readFileSync('docs/qr.html', 'utf8');
+const money = readFileSync('docs/money-in.html', 'utf8');
 
 test('all protected pages load the shared auth module', () => {
   for (const html of pages) {
@@ -39,4 +41,16 @@ test('shared chrome includes an accessible Google sign-in status area', () => {
 
 test('main page waits for authenticated session before polling data', () => {
   assert.match(app, /PayVoxAuth\.require\(\)/);
+});
+
+test('QR and money-in initializers require authentication directly', () => {
+  assert.match(qr, /PayVoxAuth\.require\(\)\.then/);
+  assert.match(money, /PayVoxAuth\.require\(\)\.then/);
+});
+
+test('sign-out stops polling and invalidates protected API calls', () => {
+  assert.match(auth, /generation/);
+  assert.match(auth, /require: function require\(\) \{[\s\S]*if \(!window\.PayVoxAuth\.isAuthenticated\(\)/);
+  assert.match(api, /isAuthenticated\(\)/);
+  assert.match(app, /clearInterval/);
 });

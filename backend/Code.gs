@@ -34,6 +34,10 @@ function doPost(e) {
 
 function handleRequest_(e, method) {
   try {
+    // Authenticate before parsing untrusted input so anonymous callers always
+    // receive the same denial and cannot probe action/parser behavior.
+    requireAuthenticatedUser_();
+
     var params = (e && e.parameter) ? e.parameter : {};
     var body = {};
 
@@ -52,10 +56,6 @@ function handleRequest_(e, method) {
     if (method === 'POST' && !POST_ACTIONS[action]) {
       throw new Error('Action นี้ใช้ GET ได้อย่างเดียว: ' + action);
     }
-
-    // ทุก action ต้องผูกกับผู้ใช้ Google ปัจจุบัน
-    // token ของ notify เป็นการยืนยันอุปกรณ์เพิ่มเติม ไม่ใช่ตัวแทน Google session
-    requireAuthenticatedUser_();
 
     switch (action) {
       case 'bootstrap':

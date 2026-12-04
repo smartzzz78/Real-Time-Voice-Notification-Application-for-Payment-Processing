@@ -84,7 +84,7 @@
 <script src="js/api.js?v=2"></script>
 <script src="js/auth.js?v=1"></script>
 <script src="js/qrcode.js?v=1"></script><script>
-(function(){
+window.PayVoxAuth.require().then(function(){
   'use strict';
   var products = [];
   var quantities = {};
@@ -330,7 +330,9 @@
 
   loadSettings();
   loadProducts();
-})();
+}).catch(function () {
+  // auth.js renders the sign-in action and keeps protected controls hidden
+});
 </script>
 </body>
 </html>

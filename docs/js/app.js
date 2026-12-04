@@ -16,6 +16,8 @@
   'use strict';
 
   var POLL_MS = 8000;           // ดึงข้อมูลใหม่ทุก 8 วินาที (ให้ประกาศไวเมื่อมีเงินเข้าอัตโนมัติ)
+  var pollTimer = null;
+  var authActive = false;
   var initialized = false;      // โหลดครั้งแรกยังไม่ประกาศเสียง
   var latestRecords = [];      // เก็บรายการล่าสุดไว้ใช้กับปุ่มในการ์ด
 
@@ -529,19 +531,32 @@
   /* ---------- เริ่มทำงาน (สคริปต์อยู่ท้าย body จึง DOM พร้อมแล้ว) ---------- */
 
   window.PayVoxAuth.require().then(function () {
+    authActive = true;
     refresh();
-    setInterval(refresh, POLL_MS);
+    pollTimer = setInterval(refresh, POLL_MS);
   }).catch(function () {
     // auth.js renders the login action; do not poll or read data anonymously
   });
 
+  window.PayVoxAuth.onChange(function (next) {
+    if (next.status === 'authenticated') {
+      authActive = true;
+      return;
+    }
+    authActive = false;
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  });
+
   // ซิงก์อัตโนมัติเมื่อกลับเข้าหน้า / เน็ตกลับมา / สลับแอปกลับมา (ไม่ต้องกดปุ่ม)
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) refresh();
+    if (!document.hidden && authActive) refresh();
   });
-  window.addEventListener('online', function () { refresh(); });
-  window.addEventListener('focus', function () { refresh(); });
+  window.addEventListener('online', function () { if (authActive) refresh(); });
+  window.addEventListener('focus', function () { if (authActive) refresh(); });
   window.addEventListener('pageshow', function (e) {
-    if (e && e.persisted) refresh();
+    if (e && e.persisted && authActive) refresh();
   });
 })();

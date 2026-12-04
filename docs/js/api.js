@@ -52,7 +52,17 @@
 
   async function request(action, payload, params) {
     if (action !== 'bootstrap' && window.PayVoxAuth && window.PayVoxAuth.ready) {
+      if (!window.PayVoxAuth.isAuthenticated()) {
+        var authError = new Error('AUTH_REQUIRED: กรุณาเข้าสู่ระบบด้วย Google ก่อนใช้งาน PayVox');
+        authError.code = 'AUTH_REQUIRED';
+        throw authError;
+      }
       await window.PayVoxAuth.ready;
+      if (!window.PayVoxAuth.isAuthenticated()) {
+        var sessionError = new Error('AUTH_REQUIRED: กรุณาเข้าสู่ระบบด้วย Google ก่อนใช้งาน PayVox');
+        sessionError.code = 'AUTH_REQUIRED';
+        throw sessionError;
+      }
     }
     return rawRequest(action, payload, params);
   }

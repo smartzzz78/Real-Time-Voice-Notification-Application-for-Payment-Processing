@@ -32,3 +32,12 @@ test('web app requires Google account access instead of anonymous access', () =>
   assert.match(manifest, /"executeAs"\s*:\s*"USER_ACCESSING"/);
   assert.match(manifest, /"access"\s*:\s*"ANYONE"/);
 });
+
+test('authentication runs before parsing or action validation', () => {
+  const authIndex = code.indexOf('requireAuthenticatedUser_();');
+  const parseIndex = code.indexOf('JSON.parse');
+  const validationIndex = code.indexOf("if (method === 'GET'");
+  assert.ok(authIndex >= 0);
+  assert.ok(authIndex < parseIndex);
+  assert.ok(authIndex < validationIndex);
+});
