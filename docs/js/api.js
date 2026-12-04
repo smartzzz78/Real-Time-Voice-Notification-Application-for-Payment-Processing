@@ -9,7 +9,7 @@
     return url;
   }
 
-  async function request(action, payload, params) {
+  async function rawRequest(action, payload, params) {
     var url = getApiUrl();
     var res;
 
@@ -28,10 +28,13 @@
       res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        credentials: 'include',
         body: JSON.stringify({ action: action, payload: payload })
       });
     } else {
-      res = await fetch(url + '?action=' + encodeURIComponent(action) + query);
+      res = await fetch(url + '?action=' + encodeURIComponent(action) + query, {
+        credentials: 'include'
+      });
     }
 
     if (!res.ok) {
@@ -40,9 +43,18 @@
 
     var json = await res.json();
     if (!json.ok) {
-      throw new Error(json.error || 'เกิดข้อผิดพลาดไม่ทราบสาเหตุ');
+      var error = new Error(json.error || 'เกิดข้อผิดพลาดไม่ทราบสาเหตุ');
+      error.code = json.code || (String(json.error || '').indexOf('AUTH_REQUIRED') === 0 ? 'AUTH_REQUIRED' : 'API_ERROR');
+      throw error;
     }
     return json.data;
+  }
+
+  async function request(action, payload, params) {
+    if (action !== 'bootstrap' && window.PayVoxAuth && window.PayVoxAuth.ready) {
+      await window.PayVoxAuth.ready;
+    }
+    return rawRequest(action, payload, params);
   }
 
   function fileToBase64(file) {
@@ -57,5 +69,5 @@
     });
   }
 
-  window.Api = { request: request, fileToBase64: fileToBase64 };
+  window.Api = { request: request, rawRequest: rawRequest, fileToBase64: fileToBase64 };
 })();

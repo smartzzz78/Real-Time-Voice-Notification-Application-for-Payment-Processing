@@ -30,8 +30,11 @@
         '<span class="pv-brand-title">PayVox</span>' +
         '<span class="pv-online"><span class="pv-dot"></span>ออนไลน์</span>' +
       '</div><span class="pv-brand-sub">' + escapeHtml(options.title) + '</span></div></div>' +
-      soundButton +
-    '</div></header>';
+        soundButton +
+        '<div aria-live="polite" class="pv-auth-status" id="pv-auth-status">' +
+          '<span>เข้าสู่ระบบด้วย Google</span>' +
+        '</div>' +
+      '</div></header>';
   }
 
   function renderNav(active) {

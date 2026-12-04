@@ -528,8 +528,12 @@
 
   /* ---------- เริ่มทำงาน (สคริปต์อยู่ท้าย body จึง DOM พร้อมแล้ว) ---------- */
 
-  refresh();
-  setInterval(refresh, POLL_MS);
+  window.PayVoxAuth.require().then(function () {
+    refresh();
+    setInterval(refresh, POLL_MS);
+  }).catch(function () {
+    // auth.js renders the login action; do not poll or read data anonymously
+  });
 
   // ซิงก์อัตโนมัติเมื่อกลับเข้าหน้า / เน็ตกลับมา / สลับแอปกลับมา (ไม่ต้องกดปุ่ม)
   document.addEventListener('visibilitychange', function () {
