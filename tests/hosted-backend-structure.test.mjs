@@ -29,6 +29,15 @@ test('Apps Script exposes an authenticated client request bridge', () => {
   assert.match(code, /jsonResponse_\s*\(/);
 });
 
+test('missing user scopes trigger Apps Script consent before API errors are caught', () => {
+  const clientRequest = code.match(/function clientRequest\([^]*?\n\}/)?.[0] || '';
+  const handleRequest = code.match(/function handleRequest_\([^]*?\n\}/)?.[0] || '';
+  assert.match(clientRequest, /ScriptApp\.requireAllScopes\(ScriptApp\.AuthMode\.FULL\)/);
+  assert.ok(clientRequest.indexOf('requireAllScopes') < clientRequest.indexOf('try {'));
+  assert.match(handleRequest, /ScriptApp\.requireAllScopes\(ScriptApp\.AuthMode\.FULL\)/);
+  assert.ok(handleRequest.indexOf('requireAllScopes') < handleRequest.indexOf('try {'));
+});
+
 test('hosted routes reject unknown pages rather than dispatching API actions', () => {
   assert.match(hosted, /ALLOWED_HOSTED_PAGES|allowed.*page/i);
   assert.match(hosted, /404|ไม่พบหน้า|invalid/i);
