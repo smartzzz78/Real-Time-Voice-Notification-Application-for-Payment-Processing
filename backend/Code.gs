@@ -18,9 +18,9 @@
  *   POST { action: 'deleteProduct', payload:{} }    -> ลบสินค้า
  */
 
-var GET_ACTIONS = { ping: true, bootstrap: true, session: true, list: true, summary: true, listProducts: true };
+var GET_ACTIONS = { ping: true, bootstrap: true, session: true, list: true, summary: true, listProducts: true, getFileData: true };
 var POST_ACTIONS = {
-  create: true, upload: true, notify: true, resetSummary: true,
+  openWorkspace: true, create: true, upload: true, notify: true, resetSummary: true,
   saveProduct: true, deleteProduct: true
 };
 
@@ -41,10 +41,6 @@ function handleRequest_(e, method) {
   // turns a missing authorization into a JSON API_ERROR response.
   ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   try {
-    // Authenticate before parsing untrusted input so anonymous callers always
-    // receive the same denial and cannot probe action/parser behavior.
-    requireAuthenticatedUser_();
-
     var params = (e && e.parameter) ? e.parameter : {};
     var body = {};
 
@@ -55,16 +51,26 @@ function handleRequest_(e, method) {
     var action = String(body.action || params.action || '');
     var payload = body.payload || body;
     var data;
-
-    // กันการแก้ข้อมูลผ่านลิ้งก์ GET (Web App เปิดให้ anonymous)
+    // Reject method/action mismatches before any public exception is dispatched.
     if (method === 'GET' && !GET_ACTIONS[action]) {
       throw new Error('Action นี้ต้องใช้ POST: ' + action);
     }
     if (method === 'POST' && !POST_ACTIONS[action]) {
       throw new Error('Action นี้ใช้ GET ได้อย่างเดียว: ' + action);
     }
+    if (action === 'notify') {
+      data = dispatchAction_(action, payload, params);
+      return jsonResponse_({ ok: true, data: data });
+    }
+    if (action === 'openWorkspace') {
+      if (method !== 'POST') throw new Error('openWorkspace ต้องใช้ POST');
+      return jsonResponse_({ ok: true, data: openWorkspace_(payload.workspaceId, payload.pin) });
+    }
+    var workspaceDigest = requireWorkspaceSession_(body.sessionToken || params.sessionToken);
 
-    data = dispatchAction_(action, payload, params);
+    data = withWorkspace_(workspaceDigest, function () {
+      return dispatchAction_(action, payload, params);
+    });
 
     return jsonResponse_({ ok: true, data: data });
   } catch (err) {
@@ -133,18 +139,29 @@ function getConfig_() {
   };
 }
 
-function clientRequest(action, payload, params) {
+function clientRequest(action, payload, params, sessionToken) {
   // google.script.run otherwise catches the missing-scope exception below
   // and the user never gets Apps Script's authorization prompt.
   ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   try {
-    requireAuthenticatedUser_();
     var name = String(action || '');
     var query = params || {};
     if (!GET_ACTIONS[name] && !POST_ACTIONS[name]) {
       throw new Error('Unknown action: "' + name + '"');
     }
-    return { ok: true, data: dispatchAction_(name, payload || {}, query) };
+    if (name === 'openWorkspace') {
+      return { ok: true, data: openWorkspace_((payload || {}).workspaceId, (payload || {}).pin) };
+    }
+    if (name === 'notify') {
+      return { ok: true, data: dispatchAction_(name, payload || {}, query) };
+    }
+    var workspaceDigest = requireWorkspaceSession_(sessionToken);
+    return {
+      ok: true,
+      data: withWorkspace_(workspaceDigest, function () {
+        return dispatchAction_(name, payload || {}, query);
+      })
+    };
   } catch (err) {
     return {
       ok: false,
@@ -173,6 +190,8 @@ function dispatchAction_(action, payload, params) {
       return notifyRecord_(payload);
     case 'upload':
       return uploadFile_(payload);
+    case 'getFileData':
+      return getFileData_(params.fileId);
     case 'listProducts':
       return listProducts_();
     case 'saveProduct':

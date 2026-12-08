@@ -31,7 +31,8 @@
           failure.code = 'API_ERROR';
           reject(failure);
         });
-      runner.clientRequest(action, payload || {}, params || {});
+      runner.clientRequest(action, payload || {}, params || {},
+        action === 'openWorkspace' ? '' : window.PayVoxWorkspace.getToken());
     });
   }
 
@@ -57,9 +58,14 @@
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         credentials: 'include',
-        body: JSON.stringify({ action: action, payload: payload })
+        body: JSON.stringify({
+          action: action,
+          payload: payload,
+          sessionToken: action === 'openWorkspace' ? '' : window.PayVoxWorkspace.getToken()
+        })
       });
     } else {
+      query += action === 'openWorkspace' ? '' : '&sessionToken=' + encodeURIComponent(window.PayVoxWorkspace.getToken());
       res = await fetch(url + '?action=' + encodeURIComponent(action) + query, {
         credentials: 'include'
       });
@@ -79,20 +85,22 @@
   }
 
   async function request(action, payload, params) {
-    if (action !== 'bootstrap' && window.PayVoxAuth && window.PayVoxAuth.ready) {
-      if (!window.PayVoxAuth.isAuthenticated()) {
-        var authError = new Error('AUTH_REQUIRED: กรุณาเข้าสู่ระบบด้วย Google ก่อนใช้งาน PayVox');
-        authError.code = 'AUTH_REQUIRED';
-        throw authError;
-      }
-      await window.PayVoxAuth.ready;
-      if (!window.PayVoxAuth.isAuthenticated()) {
-        var sessionError = new Error('AUTH_REQUIRED: กรุณาเข้าสู่ระบบด้วย Google ก่อนใช้งาน PayVox');
-        sessionError.code = 'AUTH_REQUIRED';
-        throw sessionError;
-      }
+    if (action !== 'openWorkspace' && action !== 'notify' &&
+        !window.PayVoxWorkspace.isAuthenticated()) {
+      window.PayVoxWorkspace.redirectToLogin();
+      var authError = new Error('SESSION_REQUIRED: กรุณาเข้าสู่ระบบด้วยหมายเลขพร้อมเพย์และ PIN');
+      authError.code = 'SESSION_REQUIRED';
+      throw authError;
     }
-    return rawRequest(action, payload, params);
+    try {
+      return await rawRequest(action, payload, params);
+    } catch (error) {
+      if (error && (error.code === 'SESSION_EXPIRED' || error.code === 'SESSION_REQUIRED')) {
+        window.PayVoxWorkspace.signOut();
+        window.PayVoxWorkspace.redirectToLogin();
+      }
+      throw error;
+    }
   }
 
   function fileToBase64(file) {

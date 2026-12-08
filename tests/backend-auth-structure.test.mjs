@@ -8,37 +8,31 @@ const sheets = readFileSync('backend/Sheets.gs', 'utf8');
 const drive = readFileSync('backend/Drive.gs', 'utf8');
 const manifest = readFileSync('backend/appsscript.json', 'utf8');
 
-test('Apps Script requires the signed-in Google user before dispatching actions', () => {
-  assert.match(code, /requireAuthenticatedUser_\s*\(/);
-  assert.match(code, /bootstrapSession_\s*\(/);
-  assert.match(auth, /Session\.getActiveUser\(\)\.getEmail\(\)/);
-  assert.match(auth, /AUTH_REQUIRED/);
+test('Apps Script authenticates workspace actions with a PIN session', () => {
+  assert.match(code, /requireWorkspaceSession_\s*\(/);
+  assert.match(code, /openWorkspace_\s*\(/);
+  assert.match(auth, /getWorkspaceResource_\s*\(\)/);
+  assert.doesNotMatch(auth, /Session\.getActiveUser|getUserProperties/);
 });
 
-test('per-user resources are persisted in UserProperties and reused', () => {
-  assert.match(auth, /getUserProperties\(\)/);
-  assert.match(auth, /SpreadsheetApp\.create\(/);
-  assert.match(auth, /setProperty\(/);
+test('new workspace resources are resolved through registry metadata', () => {
+  assert.match(readFileSync('backend/WorkspaceAuth.gs', 'utf8'), /SpreadsheetApp\.create\(/);
+  assert.match(readFileSync('backend/WorkspaceAuth.gs', 'utf8'), /setProperty\(/);
   assert.match(auth, /getUserResource_\s*\(/);
 });
 
-test('sheet and drive helpers resolve the authenticated user resource', () => {
+test('sheet and drive helpers resolve the active workspace resource', () => {
   assert.match(sheets, /getUserResource_\s*\(\)/);
   assert.match(drive, /getUserResource_\s*\(\)/);
-  assert.doesNotMatch(code, /access:\s*"ANYONE_ANONYMOUS"/);
+  assert.match(manifest, /ANYONE_ANONYMOUS/);
 });
 
-test('web app requires Google account access instead of anonymous access', () => {
-  assert.match(manifest, /"executeAs"\s*:\s*"USER_ACCESSING"/);
-  assert.match(manifest, /"access"\s*:\s*"ANYONE"/);
-  assert.match(manifest, /https:\/\/www\.googleapis\.com\/auth\/userinfo\.email/);
+test('web app runs as owner without Google email scope', () => {
+  assert.match(manifest, /"executeAs"\s*:\s*"USER_DEPLOYING"/);
+  assert.match(manifest, /"access"\s*:\s*"ANYONE_ANONYMOUS"/);
+  assert.doesNotMatch(manifest, /userinfo\.email/);
 });
 
-test('authentication runs before parsing or action validation', () => {
-  const authIndex = code.indexOf('requireAuthenticatedUser_();');
-  const parseIndex = code.indexOf('JSON.parse');
-  const validationIndex = code.indexOf("if (method === 'GET'");
-  assert.ok(authIndex >= 0);
-  assert.ok(authIndex < parseIndex);
-  assert.ok(authIndex < validationIndex);
+test('existing Google-user properties are never accessed or modified', () => {
+  assert.doesNotMatch(auth + sheets + code, /getUserProperties|PAYVOX_USER_SPREADSHEET_ID|PAYVOX_USER_FOLDER_ID/);
 });

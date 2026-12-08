@@ -621,6 +621,10 @@ html.pv-auth-required .pv-auth-gate {
   box-shadow: var(--pv-shadow-card);
 }
 
+.pv-workspace-checking main {
+  visibility: hidden;
+}
+
 .pv-auth-gate-eyebrow {
   margin: 0 0 8px;
   color: var(--pv-primary);

@@ -309,7 +309,8 @@
       String(rec.customer || 'ลูกค้า'),
       String(rec.bank || 'ธนาคาร -'),
       fmtDateTime(rec.createdAt),
-      rec.note ? 'หมายเหตุ: ' + rec.note : 'ไม่ระบุบัญชีต้นทาง'
+      rec.account || 'ไม่ระบุบัญชีต้นทาง',
+      String(rec.fileUrl || '')
     );
   };
 
@@ -530,15 +531,15 @@
 
   /* ---------- เริ่มทำงาน (สคริปต์อยู่ท้าย body จึง DOM พร้อมแล้ว) ---------- */
 
-  window.PayVoxAuth.require().then(function () {
+  window.PayVoxWorkspace.require().then(function () {
     authActive = true;
     refresh();
     pollTimer = setInterval(refresh, POLL_MS);
   }).catch(function () {
-    // auth.js renders the login action; do not poll or read data anonymously
+    // workspace.js redirects unauthenticated visitors to the PIN entry page.
   });
 
-  window.PayVoxAuth.onChange(function (next) {
+  window.PayVoxWorkspace.onChange(function (next) {
     if (next.status === 'authenticated') {
       authActive = true;
       return;

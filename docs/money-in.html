@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th"><head><title>PayVox — เพิ่มเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="theme-color" content="#245bb0"/><meta name="description" content="บันทึกรายการเงินเข้าพร้อมรูปสลิป และประกาศยอดเงินด้วยเสียงบน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=12" rel="stylesheet"/><link rel="icon" type="image/png" href="icons/icon-192.png"/>
+<html lang="th"><head><title>PayVox — เพิ่มเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="theme-color" content="#245bb0"/><meta name="description" content="บันทึกรายการเงินเข้าพร้อมรูปสลิป และประกาศยอดเงินด้วยเสียงบน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=14" rel="stylesheet"/><link rel="icon" type="image/png" href="icons/icon-192.png"/>
 <style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#f8fbff;color:#132a52;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
 @keyframes soundwave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
 .wave-active div:nth-child(1) { animation: soundwave 0.5s infinite ease-in-out; }
@@ -98,10 +98,10 @@
 <script>PayVoxChrome.mount({ title: 'บันทึกเงินเข้า', active: null, showSound: true });</script>
 <script src="js/config.js?v=1"></script>
 <script src="js/account.js?v=1"></script>
-<script src="js/api.js?v=2"></script>
-<script src="js/auth.js?v=2"></script>
+<script src="js/api.js?v=3"></script>
+<script src="js/workspace.js?v=1"></script>
 <script>
-window.PayVoxAuth.require().then(function () {
+window.PayVoxWorkspace.require().then(function () {
   'use strict';
 
   // ---- เสียง (สำเนาย่อจากหน้า index) ----
@@ -220,7 +220,7 @@ window.PayVoxAuth.require().then(function () {
           base64: base64
         });
         payload.fileName = uploaded.name;
-        payload.fileUrl = uploaded.url;
+        payload.fileUrl = uploaded.id;
       }
 
       const record = await window.Api.request('create', payload);

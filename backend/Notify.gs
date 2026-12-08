@@ -52,8 +52,15 @@ function notifyRecord_(payload) {
     return { dryRun: true, ok: true, amount: amount };
   }
 
+  var notifyId = getNotifyAccount_();
+  if (!notifyId) throw new Error('ยังไม่ได้กำหนดพื้นที่ PromptPay สำหรับ Android');
+  var normalizedWorkspaceId = normalizeWorkspaceId_(notifyId);
+  var digest = workspaceDigest_(normalizedWorkspaceId);
+  if (!readWorkspaceMetadata_(digest)) throw new Error('ยังไม่ได้ลงทะเบียนพื้นที่ PromptPay สำหรับ Android');
+
+  return withWorkspace_(digest, function () {
   var ref = String(payload.ref || '').trim().slice(0, 80);
-  var accountKey = normalizeAccountKey_(payload.account || getNotifyAccount_());
+  var accountKey = normalizedWorkspaceId;
   var cache = CacheService.getScriptCache();
   var lock = LockService.getScriptLock();
 
@@ -93,6 +100,7 @@ function notifyRecord_(payload) {
   } finally {
     lock.releaseLock();
   }
+  });
 }
 
 /**

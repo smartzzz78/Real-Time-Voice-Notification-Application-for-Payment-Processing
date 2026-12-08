@@ -23,9 +23,10 @@ test('hosted frontend uses a fixed source and safe HTML rewriting', () => {
   assert.match(hosted, /CacheService/);
 });
 
-test('Apps Script exposes an authenticated client request bridge', () => {
+test('Apps Script exposes a session-protected workspace client bridge', () => {
   assert.match(code, /clientRequest\s*\(/);
-  assert.match(code, /requireAuthenticatedUser_\s*\(/);
+  assert.match(code, /requireWorkspaceSession_\s*\(/);
+  assert.match(code, /name === 'openWorkspace'/);
   assert.match(code, /jsonResponse_\s*\(/);
 });
 

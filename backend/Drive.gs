@@ -5,6 +5,7 @@
  */
 
 var DRIVE_FOLDER_NAME = 'App Uploads';
+var MAX_SLIP_BYTES = 8 * 1024 * 1024;
 
 function getDriveFolder_() {
   return getUserResource_().folder;
@@ -20,22 +21,43 @@ function uploadFile_(payload) {
   var filename = String(payload.filename || 'upload.bin');
   var mimeType = String(payload.mimeType || 'application/octet-stream');
   var bytes = Utilities.base64Decode(payload.base64);
+  if (bytes.length > MAX_SLIP_BYTES) {
+    throw new Error('ไฟล์สลิปต้องมีขนาดไม่เกิน 8 MB');
+  }
+  if (mimeType.indexOf('image/') !== 0) {
+    throw new Error('รองรับเฉพาะไฟล์รูปภาพ');
+  }
   var blob = Utilities.newBlob(bytes, mimeType, filename);
 
   var folder = getDriveFolder_();
   var file = folder.createFile(blob);
 
-  // แชร์แบบ "ใครมีลิงก์ก็ดูได้" เพื่อให้ frontend เปิดไฟล์ได้
-  try {
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  } catch (err) {
-    // บางโดเมน/organization ห้ามตั้งค่าแชร์สาธารณะ - ไฟล์ยังถูกสร้างตามปกติ
-  }
-
   return {
     id: file.getId(),
+    name: file.getName()
+  };
+}
+
+function getFileData_(fileId) {
+  var id = String(fileId || '').trim();
+  if (!id) throw new Error('ไม่พบรหัสไฟล์');
+  var file = DriveApp.getFileById(id);
+  var folderId = getDriveFolder_().getId();
+  var parents = file.getParents();
+  var belongsToWorkspace = false;
+  while (parents.hasNext()) {
+    if (parents.next().getId() === folderId) {
+      belongsToWorkspace = true;
+      break;
+    }
+  }
+  if (!belongsToWorkspace) throw new Error('ไม่พบไฟล์ในพื้นที่ข้อมูลนี้');
+  var bytes = file.getBlob().getBytes();
+  if (bytes.length > MAX_SLIP_BYTES) throw new Error('ไฟล์สลิปมีขนาดใหญ่เกินกว่าจะเปิดได้');
+  return {
+    id: id,
     name: file.getName(),
-    url: file.getUrl(),
-    downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId()
+    mimeType: file.getMimeType(),
+    base64: Utilities.base64Encode(bytes)
   };
 }
