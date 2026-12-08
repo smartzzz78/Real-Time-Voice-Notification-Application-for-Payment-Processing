@@ -1,4 +1,5 @@
 var ALLOWED_HOSTED_PAGES = {
+  login: 'login.html',
   index: 'index.html',
   qr: 'qr.html',
   'money-in': 'money-in.html'
@@ -38,7 +39,7 @@ function rewriteHostedHtml_(html, page, assetBase) {
     .replace(/href=["'](?:index\.html)([^"']*)["']/gi, 'href="?page=index$1"')
     .replace(/href=["'](?:qr\.html)([^"']*)["']/gi, 'href="?page=qr$1"')
     .replace(/href=["'](?:money-in\.html)([^"']*)["']/gi, 'href="?page=money-in$1"')
-    .replace(/(\b(?:src|href)=["'])((?!https?:|\/\/|#|data:|mailto:|javascript:)[^"']+)/gi,
+    .replace(/(\b(?:src|href)=["'])((?!https?:|\/\/|#|data:|mailto:|javascript:|\?page=)[^"']+)/gi,
       '$1' + base + '$2')
     .replace(/(content=["'])(icons\/[^"']+)/gi, '$1' + base + '$2');
 

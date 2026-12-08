@@ -6,7 +6,9 @@
 
 - **Execute the app as:** `User accessing the web app` (`USER_ACCESSING`)
 - **Who has access:** `Anyone` (`ANYONE`) ซึ่งหมายถึงผู้ใช้ที่มี Google account
-- อนุญาต scopes ของ Google Sheets และ Google Drive เมื่อระบบถามสิทธิ์
+- อนุญาต scopes สำหรับ Google Sheets, Google Drive, external requests และ
+  `userinfo.email` เมื่อระบบถามสิทธิ์ เพื่อให้ `Session.getActiveUser()` อ่าน
+  อีเมลที่ใช้แยกข้อมูลได้
 
 ห้ามใช้ `USER_DEPLOYING` หรือ `ANYONE_ANONYMOUS` กับ deployment นี้ เพราะ
 จะทำให้ backend ไม่สามารถผูก resource กับผู้ใช้ปัจจุบันได้
@@ -35,6 +37,9 @@ clasp deploy --description "google-login-personal-sheet"
 ```text
 https://script.google.com/macros/s/DEPLOYMENT_ID/exec
 ```
+
+หน้าแรกของ URL นี้คือหน้า login ของ PayVox โดยใช้ Google Sign-in เท่านั้น
+เมื่อยืนยันบัญชีสำเร็จ ระบบจะพาไปยังหน้าหลัก
 
 หน้าหลักใช้ `?page=index` โดยอัตโนมัติ และรองรับ `?page=qr` กับ
 `?page=money-in` หน้า hosted เรียก `clientRequest` ผ่าน

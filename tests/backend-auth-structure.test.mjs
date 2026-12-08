@@ -31,6 +31,7 @@ test('sheet and drive helpers resolve the authenticated user resource', () => {
 test('web app requires Google account access instead of anonymous access', () => {
   assert.match(manifest, /"executeAs"\s*:\s*"USER_ACCESSING"/);
   assert.match(manifest, /"access"\s*:\s*"ANYONE"/);
+  assert.match(manifest, /https:\/\/www\.googleapis\.com\/auth\/userinfo\.email/);
 });
 
 test('authentication runs before parsing or action validation', () => {

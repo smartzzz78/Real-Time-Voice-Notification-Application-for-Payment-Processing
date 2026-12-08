@@ -64,6 +64,8 @@ UI ทั้ง 3 หน้าใช้คอมโพเนนต์/โทน�
 | เว็บไซต์ fallback (GitHub Pages) | https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/ |
 | Web App API endpoint | https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec |
 
+เปิด production URL โดยตรงจะแสดงหน้า login ด้วย Google ก่อนเข้า PayVox
+
 ```
 .
 ├─ docs/                 # Frontend (GitHub Pages เสิร์ฟจากโฟลเดอร์นี้)

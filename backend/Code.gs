@@ -27,7 +27,7 @@ var POST_ACTIONS = {
 function doGet(e) {
   var params = (e && e.parameter) ? e.parameter : {};
   if (!params.action) {
-    return getHostedPage_(params.page || 'index');
+    return getHostedPage_(params.page || 'login');
   }
   return handleRequest_(e, 'GET');
 }
