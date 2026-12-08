@@ -1,6 +1,6 @@
 # PayVox
 
-แอปแจ้งเตือนเงินเข้าแบบเรียลไทม์ด้วยเสียง พร้อมฟีดรายการและเครื่องมือตรวจสลิป ใช้ **GitHub Pages** เป็น frontend และ **Google Apps Script** เป็น backend
+แอปแจ้งเตือนเงินเข้าแบบเรียลไทม์ด้วยเสียง พร้อมฟีดรายการและเครื่องมือตรวจสลิป ใช้ **Google Apps Script HtmlService** เป็น frontend production และ backend ใน origin เดียวกัน ส่วน **GitHub Pages** เป็น fallback/preview
 โดยใช้ **Google Sheets** เป็นฐานข้อมูล และ **Google Drive** เก็บไฟล์แนบ
 
 แอปมีหน้าที่ใช้จริง 3 หน้า (เมนูล่างมี 2 แท็บ):
@@ -30,6 +30,8 @@ UI ทั้ง 3 หน้าใช้คอมโพเนนต์/โทน�
 - ข้อมูล legacy/shared จะไม่ถูกย้ายเข้า personal Spreadsheet อัตโนมัติ
 - รายละเอียด deployment และการทดสอบด้วย 2 บัญชีอยู่ที่
   `docs/superpowers/runbooks/google-login-deployment.md`
+- หน้า hosted ของ Apps Script ใช้ `google.script.run` เป็น API bridge จึงไม่ติด
+  CORS และไม่ลงทะเบียน Service Worker ในโหมด hosted
 
 ## แยกรายการเงินเข้าตามบัญชี/PromptPay
 
@@ -58,8 +60,11 @@ UI ทั้ง 3 หน้าใช้คอมโพเนนต์/โทน�
 | ส่วน | ลิงก์ |
 |---|---|
 | GitHub repo | https://github.com/smartzzz78/Real-Time-Voice-Notification-Application-for-Payment-Processing |
-| เว็บไซต์ (GitHub Pages) | https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/ |
-| Web App endpoint | https://script.google.com/macros/s/AKfycbxvcU7CAxGGqlEU5mZxl_OIrbDIPqM7fv8Jen--ijrApeZWOlbRZrkBhAsyDm-xja7O/exec |
+| เว็บไซต์ production (Apps Script hosted) | https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec |
+| เว็บไซต์ fallback (GitHub Pages) | https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/ |
+| Web App API endpoint | https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec |
+
+เปิด production URL โดยตรงจะแสดงหน้า login ด้วย Google ก่อนเข้า PayVox
 
 ```
 .

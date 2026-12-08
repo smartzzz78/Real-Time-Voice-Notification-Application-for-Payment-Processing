@@ -37,15 +37,22 @@
   }
 
   function bootstrapRequest() {
+    var requestGeneration = ++generation;
     setStatus({ status: 'loading', session: null, error: null });
     return window.Api.rawRequest('bootstrap').then(function (session) {
+      if (requestGeneration !== generation) return null;
       setStatus({ status: 'authenticated', session: session, error: null });
       return session;
     }).catch(function (error) {
-      var authError = error && error.code === 'AUTH_REQUIRED' ? error : new Error('AUTH_REQUIRED');
-      authError.code = 'AUTH_REQUIRED';
-      setStatus({ status: 'unauthenticated', session: null, error: authError });
-      throw authError;
+      if (requestGeneration !== generation) return null;
+      var failure = error || new Error('ไม่สามารถตรวจสอบบัญชีได้');
+      if (!failure.code) failure.code = 'API_ERROR';
+      setStatus({
+        status: failure.code === 'AUTH_REQUIRED' ? 'unauthenticated' : 'error',
+        session: null,
+        error: failure
+      });
+      throw failure;
     });
   }
 
@@ -72,6 +79,12 @@
     signIn: function signIn() {
       var url = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
       if (url) {
+        // Hosted HtmlService pages still open the web-app authorization route
+        // in a new tab; focus then retries the in-memory bridge session.
+        if (window.PAYVOX_APPS_SCRIPT_HOSTED === true) {
+          window.open(url + '?action=bootstrap', '_blank', 'noopener');
+          return;
+        }
         window.open(url + '?action=bootstrap', '_blank', 'noopener');
       }
     },

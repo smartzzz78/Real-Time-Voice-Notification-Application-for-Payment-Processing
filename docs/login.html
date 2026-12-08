@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="เข้าสู่ระบบ PayVox ด้วยบัญชี Google">
+  <meta name="theme-color" content="#f8fbff">
+  <title>เข้าสู่ระบบ | PayVox</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/payvox.css?v=13">
+  <style>
+    body { min-height: 100dvh; }
+  </style>
+</head>
+<body class="pv-login-page">
+  <a class="pv-skip" href="#login-main">ข้ามไปยังเข้าสู่ระบบ</a>
+  <main class="pv-login-main" id="login-main" tabindex="-1">
+    <div class="pv-login-layout">
+      <section class="pv-login-intro" aria-labelledby="login-intro-title">
+        <a class="pv-login-brand" href="?page=login" aria-label="PayVox หน้าหลัก">
+          <span class="pv-login-brand-mark" aria-hidden="true">P</span>
+          <span>PayVox</span>
+        </a>
+        <div class="pv-login-intro-copy">
+          <p class="pv-login-eyebrow">รับรู้ทุกยอดเงินเข้า</p>
+          <h1 id="login-intro-title">ติดตามเงินเข้า<br>ได้ในที่เดียว</h1>
+          <p class="pv-login-description">ดูรายการ รับการแจ้งเตือนด้วยเสียง และจัดการข้อมูลของคุณใน PayVox</p>
+        </div>
+        <ul class="pv-login-benefits" aria-label="สิ่งที่ทำได้ใน PayVox">
+          <li><span aria-hidden="true">✓</span> ดูรายการและยอดรวมเงินเข้า</li>
+          <li><span aria-hidden="true">✓</span> รับการแจ้งเตือนด้วยเสียง</li>
+          <li><span aria-hidden="true">✓</span> แยกข้อมูลตามบัญชี Google</li>
+        </ul>
+        <div class="pv-login-decoration" aria-hidden="true">
+          <span class="pv-login-decoration-orbit"></span>
+          <span class="pv-login-decoration-dot"></span>
+          <span class="pv-login-decoration-line"></span>
+        </div>
+      </section>
+
+      <section class="pv-login-card" aria-labelledby="login-title">
+        <div class="pv-login-copy">
+          <p class="pv-login-eyebrow">ยินดีต้อนรับ</p>
+          <h2 id="login-title">เข้าสู่ระบบ</h2>
+          <p class="pv-login-description">ใช้บัญชี Google เพื่อเข้าใช้งาน PayVox</p>
+        </div>
+
+        <div class="pv-login-actions">
+          <button class="pv-login-google" id="google-sign-in" type="button"
+            aria-label="เข้าสู่ระบบด้วยบัญชี Google" onclick="PayVoxAuth.signIn()">
+            <svg aria-hidden="true" viewBox="0 0 48 48" focusable="false">
+              <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/>
+              <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/>
+              <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
+              <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/>
+            </svg>
+            <span>เข้าสู่ระบบด้วย Google</span>
+          </button>
+          <p class="pv-login-status" id="login-status" aria-live="polite" role="status">
+            กำลังตรวจสอบสถานะบัญชี
+          </p>
+          <button class="pv-login-retry" id="login-retry" type="button" hidden
+            onclick="PayVoxAuth.bootstrap().catch(function () {})">ลองตรวจสอบอีกครั้ง</button>
+        </div>
+
+        <p class="pv-login-privacy">ข้อมูลของคุณจะถูกจัดเก็บแยกตามบัญชี Google</p>
+        <nav class="pv-login-links" aria-label="ลิงก์ข้อมูล">
+          <a href="https://github.com/smartzzz78/Real-Time-Voice-Notification-Application-for-Payment-Processing/blob/main/SECURITY.md">ความปลอดภัย</a>
+          <a href="https://github.com/smartzzz78/Real-Time-Voice-Notification-Application-for-Payment-Processing/blob/main/README.md">เกี่ยวกับ PayVox</a>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/config.js?v=1"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/auth.js?v=1"></script>
+  <script>
+    (function () {
+      var status = document.getElementById('login-status');
+      var retry = document.getElementById('login-retry');
+      function showState(sessionState) {
+        if (sessionState.status === 'authenticated') {
+          status.textContent = 'เข้าสู่ระบบแล้ว กำลังเปิด PayVox';
+          retry.hidden = true;
+          window.location.href = '?page=index';
+        } else if (sessionState.status === 'loading') {
+          status.textContent = 'กำลังตรวจสอบสถานะบัญชี';
+          retry.hidden = true;
+        } else if (sessionState.status === 'error') {
+          status.textContent = 'เชื่อมต่อบริการไม่ได้ โปรดลองอีกครั้ง';
+          retry.hidden = false;
+        } else {
+          status.textContent = 'เข้าสู่ระบบด้วย Google เพื่อดำเนินการต่อ';
+          retry.hidden = false;
+        }
+      }
+      window.PayVoxAuth.onChange(showState);
+      window.PayVoxAuth.ready.then(function (session) {
+        if (session && window.PayVoxAuth.isAuthenticated()) {
+          showState({ status: 'authenticated' });
+        }
+      }).catch(function (error) {
+        showState({ status: error && error.code === 'AUTH_REQUIRED' ? 'unauthenticated' : 'error' });
+      });
+    })();
+  </script>
+</body>
+</html>

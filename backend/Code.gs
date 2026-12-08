@@ -25,6 +25,10 @@ var POST_ACTIONS = {
 };
 
 function doGet(e) {
+  var params = (e && e.parameter) ? e.parameter : {};
+  if (!params.action) {
+    return getHostedPage_(params.page || 'login');
+  }
   return handleRequest_(e, 'GET');
 }
 
@@ -57,44 +61,7 @@ function handleRequest_(e, method) {
       throw new Error('Action นี้ใช้ GET ได้อย่างเดียว: ' + action);
     }
 
-    switch (action) {
-      case 'bootstrap':
-      case 'session':
-        data = bootstrapSession_();
-        break;
-      case 'ping':
-        data = ping_();
-        break;
-      case 'list':
-        data = listRecords_(params.limit, params.account);
-        break;
-      case 'summary':
-        data = summarizeRecords_(params.account);
-        break;
-      case 'resetSummary':
-        data = resetSummary_(payload, payload.account);
-        break;
-      case 'create':
-        data = createRecord_(payload);
-        break;
-      case 'notify':
-        data = notifyRecord_(payload);
-        break;
-      case 'upload':
-        data = uploadFile_(payload);
-        break;
-      case 'listProducts':
-        data = listProducts_();
-        break;
-      case 'saveProduct':
-        data = saveProduct_(payload);
-        break;
-      case 'deleteProduct':
-        data = deleteProduct_(payload);
-        break;
-      default:
-        throw new Error('Unknown action: "' + action + '"');
-    }
+    data = dispatchAction_(action, payload, params);
 
     return jsonResponse_({ ok: true, data: data });
   } catch (err) {
@@ -161,4 +128,52 @@ function getConfig_() {
     spreadsheetUrl: resource.spreadsheetUrl,
     sheetName: resource.sheetName
   };
+}
+
+function clientRequest(action, payload, params) {
+  try {
+    requireAuthenticatedUser_();
+    var name = String(action || '');
+    var query = params || {};
+    if (!GET_ACTIONS[name] && !POST_ACTIONS[name]) {
+      throw new Error('Unknown action: "' + name + '"');
+    }
+    return { ok: true, data: dispatchAction_(name, payload || {}, query) };
+  } catch (err) {
+    return {
+      ok: false,
+      code: err.code || (String(err.message || '').indexOf('AUTH_REQUIRED:') === 0 ? 'AUTH_REQUIRED' : 'API_ERROR'),
+      error: err.message || String(err)
+    };
+  }
+}
+
+function dispatchAction_(action, payload, params) {
+  switch (action) {
+    case 'bootstrap':
+    case 'session':
+      return bootstrapSession_();
+    case 'ping':
+      return ping_();
+    case 'list':
+      return listRecords_(params.limit, params.account);
+    case 'summary':
+      return summarizeRecords_(params.account);
+    case 'resetSummary':
+      return resetSummary_(payload, payload.account);
+    case 'create':
+      return createRecord_(payload);
+    case 'notify':
+      return notifyRecord_(payload);
+    case 'upload':
+      return uploadFile_(payload);
+    case 'listProducts':
+      return listProducts_();
+    case 'saveProduct':
+      return saveProduct_(payload);
+    case 'deleteProduct':
+      return deleteProduct_(payload);
+    default:
+      throw new Error('Unknown action: "' + action + '"');
+  }
 }

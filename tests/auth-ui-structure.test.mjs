@@ -54,3 +54,13 @@ test('sign-out stops polling and invalidates protected API calls', () => {
   assert.match(api, /isAuthenticated\(\)/);
   assert.match(app, /clearInterval/);
 });
+
+test('stale auth bootstrap responses cannot overwrite a newer session result', () => {
+  assert.match(auth, /requestGeneration\s*=\s*\+\+generation/);
+  assert.match(auth, /requestGeneration\s*!==\s*generation/);
+});
+
+test('non-auth bootstrap failures remain distinguishable from sign-in-required', () => {
+  assert.match(auth, /status:\s*failure\.code\s*===\s*['"]AUTH_REQUIRED['"]/);
+  assert.match(auth, /:\s*['"]error['"]/);
+});

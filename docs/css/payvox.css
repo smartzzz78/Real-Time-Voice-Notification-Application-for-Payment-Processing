@@ -53,6 +53,252 @@ body, .pv-body {
 .pv-pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
 .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ---------- Google login page ---------- */
+.pv-login-page {
+  min-height: 100dvh;
+  background: var(--pv-surface-low);
+}
+.pv-login-main {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px calc(40px + env(safe-area-inset-bottom, 0px));
+}
+.pv-login-layout {
+  width: min(100%, 1080px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+  align-items: stretch;
+  gap: 24px;
+}
+.pv-login-intro {
+  position: relative;
+  min-height: 520px;
+  overflow: hidden;
+  padding: 40px;
+  border-radius: 24px;
+  background: var(--pv-primary-container);
+}
+.pv-login-intro-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin-top: 68px;
+}
+.pv-login-intro-copy h1 {
+  margin: 0;
+  color: var(--pv-on-surface);
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.pv-login-benefits {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pv-login-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--pv-on-primary-container);
+  font-size: 14px;
+  line-height: 20px;
+}
+.pv-login-benefits li span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 9999px;
+  color: var(--pv-primary);
+  background: var(--pv-surface-lowest);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pv-login-decoration {
+  position: absolute;
+  right: -42px;
+  bottom: -50px;
+  width: 240px;
+  height: 240px;
+  border: 1px solid rgba(36, 91, 176, .14);
+  border-radius: 9999px;
+}
+.pv-login-decoration-orbit {
+  position: absolute;
+  inset: 24px;
+  border: 1px solid rgba(36, 91, 176, .14);
+  border-radius: 9999px;
+}
+.pv-login-decoration-dot {
+  position: absolute;
+  top: 34px;
+  left: 34px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--pv-primary-fixed);
+}
+.pv-login-decoration-line {
+  position: absolute;
+  top: 118px;
+  left: 58px;
+  width: 124px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--pv-primary-fixed);
+}
+.pv-login-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px;
+  background: var(--pv-surface-lowest);
+  border: 1px solid var(--pv-outline-variant);
+  border-radius: 24px;
+  box-shadow: var(--pv-shadow-card);
+}
+.pv-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pv-on-surface);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pv-login-brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--pv-on-primary);
+  background: var(--pv-primary);
+}
+.pv-login-copy { margin-top: 0; }
+.pv-login-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pv-primary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.pv-login-copy h2 {
+  margin: 0;
+  color: var(--pv-on-surface);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.pv-login-description {
+  margin: 12px 0 0;
+  color: var(--pv-on-surface-variant);
+  font-size: 16px;
+  line-height: 24px;
+  text-wrap: pretty;
+}
+.pv-login-actions { margin-top: 32px; }
+.pv-login-google {
+  width: 100%;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--pv-outline);
+  border-radius: 12px;
+  color: var(--pv-on-surface);
+  background: var(--pv-surface-lowest);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--pv-duration-color) var(--pv-ease-out),
+    transform var(--pv-duration-color) var(--pv-ease-out);
+}
+.pv-login-google svg { width: 20px; height: 20px; flex: none; }
+.pv-login-google:hover { background: var(--pv-surface); }
+.pv-login-google:active { transform: scale(.98); }
+.pv-login-google:focus-visible,
+.pv-login-retry:focus-visible,
+.pv-login-links a:focus-visible {
+  outline: 3px solid var(--pv-primary-fixed);
+  outline-offset: 3px;
+}
+.pv-login-status {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: var(--pv-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.pv-login-retry {
+  display: block;
+  margin: 8px auto 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--pv-primary);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pv-login-retry[hidden] { display: none; }
+.pv-login-privacy {
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--pv-outline-variant);
+  color: var(--pv-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  text-wrap: pretty;
+}
+.pv-login-links {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 16px;
+}
+.pv-login-links a {
+  color: var(--pv-on-surface-variant);
+  font-size: 12px;
+  line-height: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 768px) {
+  .pv-login-main { padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .pv-login-layout { max-width: 440px; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pv-login-intro { min-height: 0; padding: 24px; }
+  .pv-login-intro-copy { margin-top: 28px; }
+  .pv-login-intro-copy h1 { font-size: 30px; line-height: 36px; }
+  .pv-login-benefits { gap: 8px; margin-top: 20px; }
+  .pv-login-decoration { display: none; }
+  .pv-login-card { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv-login-google { transition: none; }
+}
+
 .pv-skip {
   position: fixed; left: 8px; top: 8px; z-index: 60;
   transform: translateY(-200%);
@@ -338,6 +584,10 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
 html.pv-auth-pending main,
 html.pv-auth-required main {
   visibility: hidden;
+}
+html.pv-auth-pending body.pv-login-page main,
+html.pv-auth-required body.pv-login-page main {
+  visibility: visible;
 }
 
 .pv-auth-status {
