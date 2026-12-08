@@ -37,6 +37,9 @@ function doPost(e) {
 }
 
 function handleRequest_(e, method) {
+  // Prompt for any newly added project scopes before the API error wrapper
+  // turns a missing authorization into a JSON API_ERROR response.
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   try {
     // Authenticate before parsing untrusted input so anonymous callers always
     // receive the same denial and cannot probe action/parser behavior.
@@ -131,6 +134,9 @@ function getConfig_() {
 }
 
 function clientRequest(action, payload, params) {
+  // google.script.run otherwise catches the missing-scope exception below
+  // and the user never gets Apps Script's authorization prompt.
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   try {
     requireAuthenticatedUser_();
     var name = String(action || '');
