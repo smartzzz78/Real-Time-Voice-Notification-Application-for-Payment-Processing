@@ -14,7 +14,7 @@ const money = readFileSync('docs/money-in.html', 'utf8');
 
 test('all protected pages load the shared auth module', () => {
   for (const html of pages) {
-    assert.match(html, /js\/auth\.js\?v=1/);
+    assert.match(html, /js\/auth\.js\?v=2/);
   }
 });
 
@@ -22,10 +22,27 @@ test('auth module bootstraps an in-memory session and exposes sign-in state', ()
   assert.match(auth, /window\.PayVoxAuth/);
   assert.match(auth, /bootstrap\s*:/);
   assert.match(auth, /signIn\s*:\s*function/);
-  assert.match(auth, /window\.open/);
   assert.match(auth, /addEventListener\(['"]focus['"]/);
   assert.match(auth, /AUTH_REQUIRED/);
   assert.doesNotMatch(auth, /localStorage/);
+});
+
+test('sign-in hands GitHub Pages to hosted UI and retries through hosted bridge', () => {
+  const signIn = auth.match(/signIn: function signIn\(\) \{([\s\S]*?)signOut: function signOut/);
+  assert.ok(signIn, 'signIn implementation should be present');
+  assert.match(signIn[1], /PAYVOX_APPS_SCRIPT_HOSTED/);
+  assert.match(signIn[1], /PayVoxAuth\.bootstrap\(\)\.catch/);
+  assert.match(signIn[1], /window\.location\.href\s*=\s*url\s*\+\s*['"]\?page=index['"]/);
+  assert.doesNotMatch(signIn[1], /window\.open|action=bootstrap/);
+});
+
+test('all pages request the updated auth flow and service worker cache', () => {
+  for (const page of ['docs/index.html', 'docs/qr.html', 'docs/money-in.html', 'docs/login.html']) {
+    const html = readFileSync(page, 'utf8');
+    assert.match(html, /js\/auth\.js\?v=2/);
+  }
+  const serviceWorker = readFileSync('docs/sw.js', 'utf8');
+  assert.match(serviceWorker, /payvox-v1\.2\.23-calm-touch/);
 });
 
 test('API sends browser credentials and normalizes auth failures', () => {
