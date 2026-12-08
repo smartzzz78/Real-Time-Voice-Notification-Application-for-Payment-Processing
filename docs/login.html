@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f8fbff">
   <title>เข้าสู่ระบบ | PayVox</title>
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/payvox.css?v=14">
+  <link rel="stylesheet" href="css/payvox.css?v=15">
   <style>
     body { min-height: 100dvh; }
     .pv-login-form { display: grid; gap: 14px; }
@@ -67,19 +67,23 @@
   <script src="js/config.js?v=1"></script>
   <script src="js/account.js?v=1"></script>
   <script src="js/api.js?v=3"></script>
-  <script src="js/workspace.js?v=1"></script>
+  <script src="js/workspace.js?v=2"></script>
   <script>
     (function () {
       var form = document.getElementById('workspace-form');
       var status = document.getElementById('login-status');
       var button = document.getElementById('workspace-submit');
+      var hostedPageUrl = function (page) {
+        return window.PayVoxWorkspace.pageUrl(page);
+      };
+      document.querySelector('.pv-login-brand').href = hostedPageUrl('login');
       form.addEventListener('submit', function (event) {
         event.preventDefault();
         if (!form.reportValidity()) return;
         button.disabled = true;
         status.textContent = 'กำลังตรวจสอบและเปิดพื้นที่ข้อมูล…';
         window.PayVoxWorkspace.open(form.elements.workspaceId.value, form.elements.pin.value)
-          .then(function () { window.location.href = '?page=index'; })
+          .then(function () { window.location.replace(hostedPageUrl('index')); })
           .catch(function (error) {
             status.textContent = error && error.message ? error.message : 'เปิดพื้นที่ไม่สำเร็จ โปรดลองอีกครั้ง';
           })

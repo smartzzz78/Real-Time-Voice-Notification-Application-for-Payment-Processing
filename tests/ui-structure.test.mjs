@@ -56,7 +56,7 @@ test('version และ cache ใหม่', () => {
   for (const html of [index, qr, money]) {
     assert.match(html, /css\/payvox\.css\?v=14/);
     assert.match(html, /js\/icons\.js\?v=1/);
-    assert.match(html, /js\/chrome\.js\?v=1/);
+    assert.match(html, /js\/chrome\.js\?v=2/);
   }
   assert.match(index, /js\/theme\.js\?v=6/);
   assert.match(money, /js\/theme\.js\?v=6/);
