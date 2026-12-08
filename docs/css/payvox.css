@@ -590,6 +590,103 @@ html.pv-auth-required body.pv-login-page main {
   visibility: visible;
 }
 
+.pv-auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  place-items: center;
+  overflow: auto;
+  padding: 24px 16px;
+  background: var(--pv-surface-low);
+}
+
+html.pv-auth-required body > [data-pv-chrome="header"],
+html.pv-auth-required body > [data-pv-chrome="footer"],
+html.pv-auth-required body > [data-pv-chrome="nav"] {
+  display: none;
+}
+
+html.pv-auth-required .pv-auth-gate {
+  display: grid;
+}
+
+.pv-auth-gate-card {
+  width: min(100%, 480px);
+  padding: 32px;
+  text-align: center;
+  background: var(--pv-surface-lowest);
+  border: 1px solid var(--pv-outline-variant);
+  border-radius: 24px;
+  box-shadow: var(--pv-shadow-card);
+}
+
+.pv-auth-gate-eyebrow {
+  margin: 0 0 8px;
+  color: var(--pv-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pv-auth-gate-title {
+  margin: 0;
+  color: var(--pv-on-surface);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.pv-auth-gate-message {
+  margin: 12px 0 24px;
+  color: var(--pv-on-surface-variant);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.pv-auth-gate-signin,
+.pv-auth-gate-retry {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pv-auth-gate-signin {
+  color: var(--pv-on-primary);
+  background: var(--pv-primary);
+}
+
+.pv-auth-gate-signin:hover {
+  background: var(--pv-primary-hover);
+}
+
+.pv-auth-gate-retry {
+  margin-top: 12px;
+  color: var(--pv-primary);
+  background: var(--pv-surface-lowest);
+  border-color: var(--pv-outline-variant);
+}
+
+.pv-auth-gate-retry[hidden] {
+  display: none;
+}
+
+.pv-auth-gate-signin:focus-visible,
+.pv-auth-gate-retry:focus-visible {
+  outline: 3px solid var(--pv-primary-fixed);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .pv-auth-gate-card {
+    padding: 24px;
+  }
+}
+
 .pv-auth-status {
   display: flex;
   align-items: center;

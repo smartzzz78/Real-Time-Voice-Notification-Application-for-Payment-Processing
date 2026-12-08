@@ -9,11 +9,84 @@
   var generation = 0;
   var listeners = [];
 
+  function mountAuthGate() {
+    var existing = document.getElementById('pv-auth-gate');
+    if (existing) return existing;
+
+    var navSlot = document.querySelector('[data-pv-chrome="nav"]');
+    if (!navSlot || !navSlot.parentNode) return null;
+
+    var gate = document.createElement('section');
+    gate.id = 'pv-auth-gate';
+    gate.className = 'pv-auth-gate';
+    gate.setAttribute('role', 'region');
+    gate.setAttribute('aria-labelledby', 'pv-auth-gate-title');
+
+    var card = document.createElement('div');
+    card.className = 'pv-auth-gate-card';
+
+    var eyebrow = document.createElement('p');
+    eyebrow.className = 'pv-auth-gate-eyebrow';
+    eyebrow.textContent = 'ยินดีต้อนรับสู่ PayVox';
+
+    var heading = document.createElement('h1');
+    heading.id = 'pv-auth-gate-title';
+    heading.className = 'pv-auth-gate-title';
+    heading.textContent = 'เข้าสู่ระบบเพื่อใช้งาน';
+
+    var message = document.createElement('p');
+    message.id = 'pv-auth-gate-message';
+    message.className = 'pv-auth-gate-message';
+    message.setAttribute('aria-live', 'polite');
+    message.textContent = 'ข้อมูลในหน้านี้จะแสดงหลังจากเข้าสู่ระบบด้วย Google';
+
+    var signIn = document.createElement('button');
+    signIn.className = 'pv-auth-gate-signin';
+    signIn.type = 'button';
+    signIn.setAttribute('aria-label', 'เข้าสู่ระบบด้วยบัญชี Google');
+    signIn.textContent = 'เข้าสู่ระบบด้วย Google';
+    signIn.addEventListener('click', function () {
+      window.PayVoxAuth.signIn();
+    });
+
+    var retry = document.createElement('button');
+    retry.id = 'pv-auth-gate-retry';
+    retry.className = 'pv-auth-gate-retry';
+    retry.type = 'button';
+    retry.textContent = 'ลองตรวจสอบอีกครั้ง';
+    retry.hidden = true;
+    retry.addEventListener('click', function () {
+      window.PayVoxAuth.bootstrap().catch(function () {});
+    });
+
+    card.appendChild(eyebrow);
+    card.appendChild(heading);
+    card.appendChild(message);
+    card.appendChild(signIn);
+    card.appendChild(retry);
+    gate.appendChild(card);
+    navSlot.parentNode.insertBefore(gate, navSlot);
+    return gate;
+  }
+
   function setStatus(next) {
     state = next;
     document.documentElement.classList.toggle('pv-auth-pending', next.status === 'loading');
     document.documentElement.classList.toggle('pv-authenticated', next.status === 'authenticated');
     document.documentElement.classList.toggle('pv-auth-required', next.status === 'unauthenticated' || next.status === 'error');
+
+    var gateMessage = document.getElementById('pv-auth-gate-message');
+    var gateRetry = document.getElementById('pv-auth-gate-retry');
+    if (gateMessage) {
+      if (next.status === 'error') {
+        gateMessage.textContent = 'เชื่อมต่อบริการไม่ได้ โปรดลองตรวจสอบอีกครั้ง';
+      } else if (next.status === 'loading') {
+        gateMessage.textContent = 'กำลังตรวจสอบบัญชี Google';
+      } else {
+        gateMessage.textContent = 'ข้อมูลในหน้านี้จะแสดงหลังจากเข้าสู่ระบบด้วย Google';
+      }
+    }
+    if (gateRetry) gateRetry.hidden = next.status !== 'error';
 
     var el = document.getElementById('pv-auth-status');
     if (el) {
@@ -56,6 +129,7 @@
     });
   }
 
+  mountAuthGate();
   var ready = bootstrapRequest();
 
   window.PayVoxAuth = {
