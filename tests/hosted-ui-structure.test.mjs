@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const api = readFileSync('docs/js/api.js', 'utf8');
-const auth = readFileSync('docs/js/auth.js', 'utf8');
+const workspace = readFileSync('docs/js/workspace.js', 'utf8');
 const chrome = readFileSync('docs/js/chrome.js', 'utf8');
 const index = readFileSync('docs/index.html', 'utf8');
 
@@ -16,11 +16,11 @@ test('API selects google.script.run only for Apps Script hosted pages', () => {
   assert.match(api, /fetch\(/);
 });
 
-test('auth bootstrap uses the shared request adapter and keeps sign-in available', () => {
-  assert.match(auth, /rawRequest\(['"]bootstrap/);
-  assert.match(auth, /PAYVOX_APPS_SCRIPT_HOSTED/);
-  assert.match(auth, /PayVoxAuth\.bootstrap\(\)\.catch/);
-  assert.doesNotMatch(auth, /localStorage|sessionStorage/);
+test('workspace module supports session handoff without persisting credentials', () => {
+  assert.match(workspace, /sessionStorage/);
+  assert.match(workspace, /PAYVOX_APPS_SCRIPT_HOSTED/);
+  assert.match(workspace, /location\.replace/);
+  assert.doesNotMatch(workspace, /localStorage.*TOKEN_KEY/s);
 });
 
 test('runtime navigation uses Apps Script page routes while preserving GitHub links', () => {

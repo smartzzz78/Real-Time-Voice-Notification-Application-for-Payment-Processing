@@ -30,7 +30,7 @@
 - `docs/js/api.js`: pass session token to bridge and require it for protected actions.
 - `docs/login.html`, `docs/js/chrome.js`, protected pages, `docs/js/app.js`, `docs/css/payvox.css`: replace Google login UI/state with PromptPay+PIN and authorized file viewing.
 - `tests/workspace-auth.test.mjs` and existing auth/backend/UI tests: pin workspace lifecycle, authorization, isolation, frontend behavior, and deployment settings.
-- `docs/superpowers/runbooks/google-login-deployment.md`: replace obsolete Google-login deployment instructions.
+- `docs/superpowers/runbooks/promptpay-pin-deployment.md`: document owner-run anonymous deployment and workspace operations.
 
 ## Review Focus
 
@@ -51,7 +51,7 @@
 
 **Interfaces:**
 - Produces `normalizeWorkspaceId_(value)`, `openWorkspace_(workspaceId, pin)`, `requireWorkspaceSession_(token)`, `getWorkspaceResource_()`, and `withWorkspace_(workspaceId, callback)`.
-- `openWorkspace_` returns `{ authenticated: true, workspaceLabel, sessionToken }`; it creates a blank workspace only when no registry entry exists.
+- `openWorkspace_` returns `{ authenticated: true, workspaceId, workspaceLabel, sessionToken }`; it creates a blank workspace only when no registry entry exists.
 - Workspace IDs normalize to 10–15 digits. PINs are 8–32 digits. Session TTL is 21,600 seconds.
 
 - [x] **Step 1: Add VM-backed failing tests** for normalization, first registration creating one isolated workspace, same normalized number+PIN reopening it, wrong PIN rejection, invalid PIN rejection, lockout after five failures, and token expiry.
@@ -77,13 +77,13 @@
 - `clientRequest(action, payload, params, sessionToken)` allows only `openWorkspace` without a session; validates a session before every other browser action.
 - `getUserResource_()` becomes a compatibility wrapper for the active workspace resource during this migration.
 
-- [ ] **Step 1: Add failing tests** that unauthenticated API reads/writes are rejected, only `openWorkspace` and token-protected Android `notify` are public exceptions, two workspaces map to different Sheets/folders, reset metadata is namespaced by workspace digest, and uploads are private.
-- [ ] **Step 2: Run the focused backend tests** and confirm existing Google-user-only authorization does not satisfy them.
-- [ ] **Step 3: Route API dispatch through verified workspace context** and use Script Properties for workspace-scoped reset timestamps.
-- [ ] **Step 4: Preserve `notify` token validation** while directing it to the configured PromptPay workspace; reject notification writes if that workspace is not registered.
-- [ ] **Step 5: Make new Drive uploads private** and add a session-guarded `getFileData` action returning base64, MIME type, and file name only to the active workspace.
-- [ ] **Step 6: Set `executeAs` to `USER_DEPLOYING`, `access` to `ANYONE_ANONYMOUS`, and remove `userinfo.email` from `oauthScopes`; update related structural tests.**
-- [ ] **Step 7: Run focused backend tests** and confirm all authorization, isolation, notify, and private-file assertions pass.
+- [x] **Step 1: Add failing tests** that unauthenticated API reads/writes are rejected, only `openWorkspace` and token-protected Android `notify` are public exceptions, two workspaces map to different Sheets/folders, reset metadata is namespaced by workspace digest, and uploads are private.
+- [x] **Step 2: Run the focused backend tests** and confirm existing Google-user-only authorization does not satisfy them.
+- [x] **Step 3: Route API dispatch through verified workspace context** and use Script Properties for workspace-scoped reset timestamps.
+- [x] **Step 4: Preserve `notify` token validation** while directing it to the configured PromptPay workspace; reject notification writes if that workspace is not registered.
+- [x] **Step 5: Make new Drive uploads private** and add a session-guarded `getFileData` action returning base64, MIME type, and file name only to the active workspace.
+- [x] **Step 6: Set `executeAs` to `USER_DEPLOYING`, `access` to `ANYONE_ANONYMOUS`, and remove `userinfo.email` from `oauthScopes`; update related structural tests.**
+- [x] **Step 7: Run focused backend tests** and confirm all authorization, isolation, notify, and private-file assertions pass.
 
 ### Task 3: PromptPay+PIN client and hosted-page handoff
 
@@ -107,24 +107,25 @@
 - Exposes `window.PayVoxWorkspace.open(workspaceId, pin)`, `.require()`, `.isAuthenticated()`, `.signOut()`, and `.onChange(listener)`.
 - `Api.request` automatically passes the current `sessionStorage` token for protected calls; `openWorkspace` has no token.
 
-- [ ] **Step 1: Add failing frontend tests** for the number/PIN form, sessionStorage token lifecycle, no Google-login strings or `PayVoxAuth`, Apps Script hosted bridge use, and GitHub Pages handoff preserving index/QR/money-in routes.
-- [ ] **Step 2: Run focused frontend tests** and confirm the current Google auth UI fails these assertions.
-- [ ] **Step 3: Implement `workspace.js`** with validation, login state, session expiry handling, logout, and automatic redirect from non-hosted pages to matching `?page=` routes.
-- [ ] **Step 4: Update `api.js`** to send the session token only to the hosted bridge and reject protected calls without an active session.
-- [ ] **Step 5: Replace the login form** with PromptPay ID and 8–32 digit PIN fields; explain that first use creates a new workspace and later devices enter the same pair.
-- [ ] **Step 6: Replace Google auth references in page initialization and shared chrome**; keep protected content hidden until a valid workspace session is returned.
-- [ ] **Step 7: Update slip viewing** to fetch private file data through the authorized bridge and open a Blob URL; do not expose direct public Drive URLs.
-- [ ] **Step 8: Run focused frontend tests** and confirm the new entry, session, and file-view flows pass.
+- [x] **Step 1: Add failing frontend tests** for the number/PIN form, sessionStorage token lifecycle, no Google-login strings or `PayVoxAuth`, Apps Script hosted bridge use, and GitHub Pages handoff preserving index/QR/money-in routes.
+- [x] **Step 2: Run focused frontend tests** and confirm the current Google auth UI fails these assertions.
+- [x] **Step 3: Implement `workspace.js`** with validation, login state, session expiry handling, logout, and automatic redirect from non-hosted pages to matching `?page=` routes.
+- [x] **Step 3a: On successful workspace entry, set the current PromptPay identifier as the default account filter** so a second device immediately sees the same records.
+- [x] **Step 4: Update `api.js`** to send the session token only to the hosted bridge and reject protected calls without an active session.
+- [x] **Step 5: Replace the login form** with PromptPay ID and 8–32 digit PIN fields; explain that first use creates a new workspace and later devices enter the same pair.
+- [x] **Step 6: Replace Google auth references in page initialization and shared chrome**; keep protected content hidden until a valid workspace session is returned.
+- [x] **Step 7: Update slip viewing** to fetch private file data through the authorized bridge and open a Blob URL; do not expose direct public Drive URLs.
+- [x] **Step 8: Run focused frontend tests** and confirm the new entry, session, and file-view flows pass.
 
 ### Task 4: Deployment documentation and end-to-end verification
 
 **Files:**
-- Modify: `docs/superpowers/runbooks/google-login-deployment.md`
-- Modify: `docs/superpowers/specs/2026-12-08-promptpay-pin-workspaces-design.md`
+- Modify: `docs/superpowers/runbooks/promptpay-pin-deployment.md`
+- Modify: `README.md`, `SECURITY.md`
 - Test: all `tests/*.test.mjs`
 
-- [ ] **Step 1: Rewrite the deployment runbook** for owner execution, anonymous access, required scopes, redeployment, new blank workspaces, no recovery, private uploads, and the Android notification exception.
-- [ ] **Step 2: Run `npm test`** and confirm all tests pass.
+- [x] **Step 1: Rewrite the deployment runbook** for owner execution, anonymous access, required scopes, redeployment, new blank workspaces, no recovery, private uploads, and the Android notification exception.
+- [x] **Step 2: Run `npm test`** and confirm all tests pass.
 - [ ] **Step 3: Run `git diff --check`** and inspect the complete diff for any remaining Google-login path, unguarded data action, public file share, or old per-user data mutation.
 - [ ] **Step 4: Verify the browser flow**: create a new workspace with a test PromptPay ID and PIN, access from a second browser context with the same pair, reject a wrong PIN, and confirm different IDs do not share records/files.
 - [ ] **Step 5: Deploy static pages and Apps Script with owner-controlled settings**, then verify the production entry and anonymous/PIN-only flow before declaring complete.

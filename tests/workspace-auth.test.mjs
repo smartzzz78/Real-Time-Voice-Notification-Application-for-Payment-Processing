@@ -118,6 +118,7 @@ test('first access creates one workspace and the normalized pair reopens it', ()
   const second = runtime.context.openWorkspace_('0812345678', '87654321');
 
   assert.equal(first.authenticated, true);
+  assert.equal(first.workspaceId, '0812345678');
   assert.equal(first.workspaceLabel, 'PromptPay ••••5678');
   assert.notEqual(first.sessionToken, second.sessionToken);
   assert.equal(runtime.spreadsheets.size, 1);

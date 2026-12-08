@@ -1,7 +1,7 @@
 /**
  * chrome.js — ตัวสร้าง header, nav และfooter ร่วมของ PayVox
  *
- * ใช้คู่กับ js/icons.js?v=1 (ต้องโหลดก่อนไฟล์นี้) และ css/payvox.css?v=12
+ * ใช้คู่กับ js/icons.js?v=1 (ต้องโหลดก่อนไฟล์นี้) และ css/payvox.css?v=14
  * ทุกหน้าเรียก PayVoxChrome.mount({ title, active, showSound }) หลังมี
  * element ที่มี data-pv-chrome="header|nav|footer" ใน DOM แล้ว
  */
@@ -39,7 +39,9 @@
       '</div><span class="pv-brand-sub">' + escapeHtml(options.title) + '</span></div></div>' +
         soundButton +
         '<div aria-live="polite" class="pv-auth-status" id="pv-auth-status">' +
-          '<span>เข้าสู่ระบบด้วย Google</span>' +
+          '<span>พื้นที่ข้อมูลปลอดภัย</span>' +
+          '<button type="button" class="pv-auth-action" aria-label="ออกจากพื้นที่ข้อมูล" ' +
+            'onclick="PayVoxWorkspace.signOut();window.location.href=\'?page=login\'">ออก</button>' +
         '</div>' +
       '</div></header>';
   }

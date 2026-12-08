@@ -19,19 +19,22 @@
 ไอคอนทั้งหมดเป็น **Material Symbols แบบ self-host** (`docs/fonts/`, subset ~10 KB) จึงไม่โหลดจาก `fonts.googleapis.com` และถูก service worker cache ร่วมกับเว็บ
 UI ทั้ง 3 หน้าใช้คอมโพเนนต์/โทนสีเดียวกันจาก `docs/css/payvox.css` และ `docs/js/theme.js` (แก้ที่เดียว อัปเดตทุกหน้า)
 
-## Google Login และข้อมูลส่วนตัว
+## พื้นที่ข้อมูล PromptPay + PIN
 
-- ทุกหน้าต้อง **เข้าสู่ระบบด้วย Google** ก่อนอ่านหรือเขียนข้อมูล
-- Apps Script ใช้ `USER_ACCESSING` และ `Session.getActiveUser()` เป็นขอบเขตสิทธิ์
-- การ login ครั้งแรกจะสร้าง Google Spreadsheet และโฟลเดอร์ Drive ส่วนตัวให้อัตโนมัติ
-- `UserProperties` จำ resource เดิมของผู้ใช้ จึงไม่สร้างไฟล์ซ้ำเมื่อกลับมาใช้งาน
-- PromptPay/`account` เป็นเพียงตัวกรองรายการ ไม่ใช่ authentication หรือสิทธิ์เข้าถึง
-- frontend ไม่เก็บ Google access token หรือ refresh token ใน `localStorage`
-- ข้อมูล legacy/shared จะไม่ถูกย้ายเข้า personal Spreadsheet อัตโนมัติ
-- รายละเอียด deployment และการทดสอบด้วย 2 บัญชีอยู่ที่
-  `docs/superpowers/runbooks/google-login-deployment.md`
-- หน้า hosted ของ Apps Script ใช้ `google.script.run` เป็น API bridge จึงไม่ติด
-  CORS และไม่ลงทะเบียน Service Worker ในโหมด hosted
+- เข้าใช้งานด้วย **หมายเลขพร้อมเพย์และ PIN 8–32 หลัก** ไม่ต้องเข้าสู่ระบบ Google
+- คนแรกที่ลงทะเบียนหมายเลขจะสร้างพื้นที่ใหม่ ซึ่งมี Spreadsheet และโฟลเดอร์
+  Drive แยกเฉพาะ พื้นที่เริ่มต้นว่างและไม่แก้ไขหรือนำเข้าข้อมูล Google เดิม
+- ใช้หมายเลขและ PIN คู่เดิมบนอุปกรณ์อื่นเพื่อเปิดข้อมูลชุดเดียวกัน
+- หมายเลขพร้อมเพย์เป็นเพียงตัวระบุ ไม่ได้พิสูจน์ความเป็นเจ้าของเบอร์
+  ผู้ที่รู้ทั้งหมายเลขและ PIN จะเข้าถึงพื้นที่ได้ ไม่มี SMS OTP หรือกู้ PIN เอง
+- ทุกคำขอข้อมูลตรวจ session ฝั่ง Apps Script; ไฟล์สลิปใหม่เก็บเป็น private
+  และส่งให้ดูผ่าน API ที่ตรวจ session แล้วเท่านั้น
+- Android `notify` ยังใช้ server-side token และบันทึกลง workspace ที่ตั้งไว้
+  ด้วย `NOTIFY_ACCOUNT`
+- คู่มือ deployment และการทดสอบอยู่ที่
+  `docs/superpowers/runbooks/promptpay-pin-deployment.md`
+- หน้า hosted ใช้ `google.script.run` เป็น API bridge เพื่อเลี่ยง CORS
+  และไม่ลงทะเบียน Service Worker ในโหมด hosted
 
 ## แยกรายการเงินเข้าตามบัญชี/PromptPay
 

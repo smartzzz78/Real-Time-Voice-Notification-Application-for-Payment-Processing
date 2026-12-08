@@ -6,7 +6,7 @@ var ALLOWED_HOSTED_PAGES = {
 };
 
 var HOSTED_FRONTEND_BASE = 'https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/';
-var HOSTED_FRONTEND_VERSION = 'v1';
+var HOSTED_FRONTEND_VERSION = 'v2';
 
 function getHostedPage_(page) {
   var name = String(page || 'index');

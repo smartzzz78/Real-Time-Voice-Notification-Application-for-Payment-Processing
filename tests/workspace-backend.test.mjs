@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const code = readFileSync('backend/Code.gs', 'utf8');
+const auth = readFileSync('backend/Auth.gs', 'utf8');
+const sheets = readFileSync('backend/Sheets.gs', 'utf8');
+const drive = readFileSync('backend/Drive.gs', 'utf8');
+const notify = readFileSync('backend/Notify.gs', 'utf8');
+const manifest = JSON.parse(readFileSync('backend/appsscript.json', 'utf8'));
+
+function apiRuntime() {
+  const calls = [];
+  const context = {
+    ScriptApp: { AuthMode: { FULL: 'FULL' }, requireAllScopes() {} },
+    ContentService: {
+      MimeType: { JSON: 'application/json' },
+      createTextOutput(content) { return { getContent: () => content, setMimeType() { return this; } }; }
+    },
+    GET_ACTIONS: { ping: true, bootstrap: true, session: true, list: true, summary: true, listProducts: true, getFileData: true },
+    POST_ACTIONS: { openWorkspace: true, create: true, upload: true, notify: true, resetSummary: true, saveProduct: true, deleteProduct: true },
+    requireWorkspaceSession_(token) {
+      if (token !== 'valid-session') throw Object.assign(new Error('SESSION_REQUIRED'), { code: 'SESSION_REQUIRED' });
+      return 'digest-a';
+    },
+    withWorkspace_(digest, callback) {
+      calls.push(['workspace', digest]);
+      return callback();
+    },
+    openWorkspace_(id, pin) { calls.push(['open', id, pin]); return { sessionToken: 'new-session' }; },
+    dispatchAction_(name, payload) { calls.push(['dispatch', name, payload]); return { action: name }; },
+    console
+  };
+  vm.runInNewContext(code, context);
+  context.dispatchAction_ = function (name, payload) {
+    calls.push(['dispatch', name, payload]);
+    return { action: name };
+  };
+  return { context, calls };
+}
+
+function bodyOf(source, name, nextName) {
+  const start = source.indexOf(`function ${name}(`);
+  const end = source.indexOf(`function ${nextName}(`, start + 1);
+  assert.notEqual(start, -1, `${name} should exist`);
+  assert.notEqual(end, -1, `${nextName} should follow ${name}`);
+  return source.slice(start, end);
+}
+
+test('client bridge permits workspace opening but guards every data action', () => {
+  const bridge = bodyOf(code, 'clientRequest', 'dispatchAction_');
+  assert.match(bridge, /name\s*===\s*['"]openWorkspace['"]/);
+  assert.match(bridge, /requireWorkspaceSession_\s*\(\s*sessionToken\s*\)/);
+  assert.match(bridge, /withWorkspace_\s*\(\s*workspaceDigest/);
+  assert.match(bridge, /dispatchAction_/);
+  assert.match(code, /case 'getFileData'/);
+});
+
+test('client bridge runtime rejects protected reads without a session and scopes valid requests', () => {
+  const runtime = apiRuntime();
+  const denied = runtime.context.clientRequest('list', {}, { limit: 1 }, '');
+  assert.equal(denied.ok, false);
+  assert.equal(denied.code, 'SESSION_REQUIRED');
+  assert.equal(runtime.calls.length, 0);
+
+  const allowed = runtime.context.clientRequest('list', {}, { limit: 1 }, 'valid-session');
+  assert.equal(allowed.ok, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(runtime.calls)), [
+    ['workspace', 'digest-a'],
+    ['dispatch', 'list', {}]
+  ]);
+});
+
+test('direct Apps Script entrypoint only allows workspace creation and token-protected notifications anonymously', () => {
+  const runtime = apiRuntime();
+  function request(method, action, extras = {}) {
+    const result = runtime.context.handleRequest_({
+      parameter: Object.assign({ action }, extras.parameter || {}),
+      postData: method === 'POST' ? { contents: JSON.stringify({ action, payload: extras.payload || {}, sessionToken: extras.sessionToken || '' }) } : null
+    }, method);
+    return JSON.parse(result.getContent());
+  }
+  const denied = request('GET', 'list');
+  assert.equal(denied.ok, false);
+  assert.equal(denied.code, 'SESSION_REQUIRED');
+  const opened = request('POST', 'openWorkspace', { payload: { workspaceId: '0812345678', pin: '87654321' } });
+  assert.equal(opened.ok, true);
+  const notified = request('POST', 'notify', { payload: { token: 'server-token' } });
+  assert.equal(notified.ok, true);
+  assert.equal(runtime.calls.some((call) => call[0] === 'dispatch' && call[1] === 'notify'), true);
+});
+
+test('direct API rejects protected actions without a workspace session', () => {
+  const handler = bodyOf(code, 'handleRequest_', 'jsonResponse_');
+  assert.match(handler, /action\s*===\s*['"]notify['"]/);
+  assert.match(handler, /requireWorkspaceSession_/);
+  assert.match(handler, /withWorkspace_/);
+  assert.doesNotMatch(handler, /requireAuthenticatedUser_/);
+});
+
+test('all spreadsheet and reset data resolve under the active workspace', () => {
+  assert.match(auth, /function getUserResource_\(\)\s*\{\s*return getWorkspaceResource_\(\);/);
+  assert.match(sheets, /PropertiesService\.getScriptProperties\(\)/);
+  assert.match(sheets, /workspaceDigest/);
+  assert.doesNotMatch(sheets, /getUserProperties/);
+});
+
+test('Android notify retains its token and is assigned to its configured workspace', () => {
+  assert.match(notify, /payload\.token[\s\S]*expected/);
+  assert.match(notify, /workspaceDigest_\s*\(/);
+  assert.match(notify, /withWorkspace_\s*\(/);
+});
+
+test('workspace files are private and returned only after workspace lookup', () => {
+  assert.doesNotMatch(drive, /setSharing\s*\(\s*DriveApp\.Access\.ANYONE_WITH_LINK/);
+  assert.match(drive, /function getFileData_\s*\(/);
+  assert.match(drive, /getDriveFolder_\s*\(/);
+  assert.match(drive, /base64/);
+  assert.doesNotMatch(drive, /downloadUrl|ANYONE_WITH_LINK/);
+  assert.match(drive, /MAX_SLIP_BYTES/);
+});
+
+test('web app executes as owner and accepts anonymous visitors', () => {
+  assert.equal(manifest.webapp.executeAs, 'USER_DEPLOYING');
+  assert.equal(manifest.webapp.access, 'ANYONE_ANONYMOUS');
+  assert.equal(manifest.oauthScopes.includes('https://www.googleapis.com/auth/userinfo.email'), false);
+});

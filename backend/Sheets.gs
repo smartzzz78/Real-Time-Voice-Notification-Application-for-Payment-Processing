@@ -152,12 +152,12 @@ var TOTAL_RESET_AT_PROP = 'TOTAL_RESET_AT';
  */
 function resetAtPropName_(accountKey) {
   var key = normalizeAccountKey_(accountKey);
-  // ค่าว่างใช้ property เดิม เพื่อไม่ให้การรีเซ็ทของผู้ใช้เดิมหาย
-  return key ? TOTAL_RESET_AT_PROP + '_' + key : TOTAL_RESET_AT_PROP;
+  var resource = getWorkspaceResource_();
+  return TOTAL_RESET_AT_PROP + '_' + resource.workspaceDigest + '_' + (key || 'default');
 }
 
 function getTotalResetAt_(accountKey) {
-  var raw = PropertiesService.getUserProperties().getProperty(resetAtPropName_(accountKey));
+  var raw = PropertiesService.getScriptProperties().getProperty(resetAtPropName_(accountKey));
   if (!raw) return null;
   var d = new Date(raw);
   return isNaN(d.getTime()) ? null : d;
@@ -171,7 +171,7 @@ function getTotalResetAt_(accountKey) {
  */
 function resetSummary_(payload, accountParam) {
   payload = payload || {};
-  var props = PropertiesService.getUserProperties();
+  var props = PropertiesService.getScriptProperties();
   var propName = resetAtPropName_(accountParam);
   var undo = payload.undo === true || String(payload.undo) === 'true';
 

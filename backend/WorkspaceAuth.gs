@@ -121,6 +121,7 @@ function createWorkspaceSession_(digest, workspaceId) {
   );
   return {
     authenticated: true,
+    workspaceId: workspaceId,
     workspaceLabel: 'PromptPay ••••' + workspaceId.slice(-4),
     sessionToken: token
   };

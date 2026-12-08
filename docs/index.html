@@ -1,7 +1,7 @@
 <!-- ตรวจสอบสลิปแท้ & ป้องกันสลิปปลอม (Slip Verify) - แก้ไขบัคสมบูรณ์ -->
 <!DOCTYPE html>
 
-<html lang="th"><head><title>PayVox — ตรวจสลิปและเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ตรวจสลิปโอนเงิน รับแจ้งเตือนยอดเงินเข้าและดูรายการล่าสุดใน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=12" rel="stylesheet"/>
+<html lang="th"><head><title>PayVox — ตรวจสลิปและเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ตรวจสลิปโอนเงิน รับแจ้งเตือนยอดเงินเข้าและดูรายการล่าสุดใน PayVox"/><meta property="og:image" content="icons/icon-512.png"/><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=14" rel="stylesheet"/>
 <link rel="manifest" href="manifest.webmanifest"/><meta name="theme-color" content="#245bb0"/><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/><link rel="icon" type="image/png" href="icons/icon-192.png"/>
 <style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#f8fbff;color:#132a52;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
 @keyframes soundwave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
@@ -312,6 +312,8 @@
 <span class="font-label-sm text-label-sm text-on-surface" id="modalTimestamp">วันนี้, 14:28:45 น.</span>
 </div>
 </div>
+<img id="modal-slip-image" alt="สลิปที่บันทึกไว้ในพื้นที่นี้" hidden
+  style="width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#f4f6f8">
 <!-- Verification QR Code Footer -->
 <div class="flex items-center gap-3 pt-2 bg-surface-container-lowest/90 p-2.5 rounded-xl border border-surface-container">
 <div class="w-12 h-12 bg-on-surface p-1 rounded-lg flex items-center justify-center text-surface shrink-0">
@@ -667,7 +669,8 @@
   }
 
   // 4. ดูหลักฐานสลิป & พิมพ์ใบเสร็จ
-  function openSlipModal(ref, amount, customer, bank, time, account = 'xxx-x-x1482-9') {
+  var currentSlipObjectUrl = '';
+  function openSlipModal(ref, amount, customer, bank, time, account = 'xxx-x-x1482-9', fileId = '') {
     getAudioContext();
     currentModalData = { ref, amount, customer, bank, time, account };
 
@@ -681,6 +684,23 @@
     const modal = document.getElementById('slipEvidenceModal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
+    const image = document.getElementById('modal-slip-image');
+    if (image) {
+      if (currentSlipObjectUrl) URL.revokeObjectURL(currentSlipObjectUrl);
+      image.hidden = true;
+      if (fileId) {
+        window.Api.request('getFileData', null, { fileId: fileId }).then(function (file) {
+          var binary = atob(file.base64);
+          var bytes = new Uint8Array(binary.length);
+          for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+          currentSlipObjectUrl = URL.createObjectURL(new Blob([bytes], { type: file.mimeType }));
+          image.src = currentSlipObjectUrl;
+          image.hidden = false;
+        }).catch(function () {
+          if (typeof showToast === 'function') showToast('เปิดสลิปไม่ได้', 'ไม่พบไฟล์ในพื้นที่ข้อมูลนี้', true);
+        });
+      }
+    }
 
     playTone(900, 0.08, 'sine', 0.2);
   }
@@ -691,6 +711,12 @@
     const modal = document.getElementById('slipEvidenceModal');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
+    const image = document.getElementById('modal-slip-image');
+    if (image) image.hidden = true;
+    if (currentSlipObjectUrl) {
+      URL.revokeObjectURL(currentSlipObjectUrl);
+      currentSlipObjectUrl = '';
+    }
   }
 
   function speakCurrentSlipDetail() {
@@ -779,9 +805,9 @@
   }
 </script></main><div data-pv-chrome="footer"></div><div data-pv-chrome="nav"></div><script>PayVoxChrome.mount({ title: 'Slip Verify', active: 'slip', showSound: true });</script><script src="js/config.js?v=1"></script>
 <script src="js/account.js?v=1"></script>
-<script src="js/api.js?v=2"></script>
-<script src="js/auth.js?v=2"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/api.js?v=3"></script>
+<script src="js/workspace.js?v=1"></script>
+<script src="js/app.js?v=11"></script>
 <script>
   // ลงทะเบียน service worker เพื่อให้ติดตั้งเป็นแอป (PWA/APK) ได้
   if (!window.PAYVOX_APPS_SCRIPT_HOSTED && 'serviceWorker' in navigator) {

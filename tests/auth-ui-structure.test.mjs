@@ -1,102 +1,54 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
-const pages = ['docs/index.html', 'docs/qr.html', 'docs/money-in.html']
+const pages = ['docs/index.html', 'docs/qr.html', 'docs/money-in.html', 'docs/login.html']
   .map((path) => readFileSync(path, 'utf8'));
 const api = readFileSync('docs/js/api.js', 'utf8');
-const auth = existsSync('docs/js/auth.js') ? readFileSync('docs/js/auth.js', 'utf8') : '';
-const styles = readFileSync('docs/css/payvox.css', 'utf8');
-const chrome = readFileSync('docs/js/chrome.js', 'utf8');
+const workspace = readFileSync('docs/js/workspace.js', 'utf8');
 const app = readFileSync('docs/js/app.js', 'utf8');
-const qr = readFileSync('docs/qr.html', 'utf8');
-const money = readFileSync('docs/money-in.html', 'utf8');
 
-test('all protected pages load the shared auth module', () => {
-  for (const html of pages) {
-    assert.match(html, /js\/auth\.js\?v=2/);
-  }
+test('all app pages load the shared workspace module and no Google auth module', () => {
+  for (const html of pages) assert.match(html, /js\/workspace\.js\?v=1/);
+  assert.doesNotMatch(pages.join('\n'), /js\/auth\.js|PayVoxAuth/);
 });
 
-test('auth module bootstraps an in-memory session and exposes sign-in state', () => {
-  assert.match(auth, /window\.PayVoxAuth/);
-  assert.match(auth, /bootstrap\s*:/);
-  assert.match(auth, /signIn\s*:\s*function/);
-  assert.match(auth, /addEventListener\(['"]focus['"]/);
-  assert.match(auth, /AUTH_REQUIRED/);
-  assert.doesNotMatch(auth, /localStorage/);
+test('login form accepts PromptPay identifier and numeric PIN', () => {
+  const login = pages[3];
+  assert.match(login, /name="workspaceId"/);
+  assert.match(login, /name="pin"/);
+  assert.match(login, /pattern="\[0-9\]\{8,32\}"/);
+  assert.match(login, /PayVoxWorkspace\.open/);
 });
 
-test('sign-in hands GitHub Pages to hosted UI and retries through hosted bridge', () => {
-  const signIn = auth.match(/signIn: function signIn\(\) \{([\s\S]*?)signOut: function signOut/);
-  assert.ok(signIn, 'signIn implementation should be present');
-  assert.match(signIn[1], /PAYVOX_APPS_SCRIPT_HOSTED/);
-  assert.match(signIn[1], /PayVoxAuth\.bootstrap\(\)\.catch/);
-  assert.match(signIn[1], /window\.location\.href\s*=\s*url\s*\+\s*['"]\?page=index['"]/);
-  assert.doesNotMatch(signIn[1], /window\.open|action=bootstrap/);
+test('workspace session is stored only for the browser session and handoff is hosted', () => {
+  assert.match(workspace, /sessionStorage\.setItem\(TOKEN_KEY/);
+  assert.match(workspace, /sessionStorage\.removeItem\(TOKEN_KEY/);
+  assert.match(workspace, /location\.replace\(apiUrl \+ '\?page='/);
+  assert.match(workspace, /page !== 'login' && !getToken\(\)/);
+  assert.doesNotMatch(workspace, /localStorage.*TOKEN_KEY/s);
 });
 
-test('all pages request the updated auth flow and service worker cache', () => {
-  for (const page of ['docs/index.html', 'docs/qr.html', 'docs/money-in.html', 'docs/login.html']) {
-    const html = readFileSync(page, 'utf8');
-    assert.match(html, /js\/auth\.js\?v=2/);
-  }
-  const serviceWorker = readFileSync('docs/sw.js', 'utf8');
-  assert.match(serviceWorker, /payvox-v1\.2\.23-calm-touch/);
-});
-
-test('API sends browser credentials and normalizes auth failures', () => {
-  assert.match(api, /credentials\s*:\s*['"]include['"]/);
-  assert.match(api, /AUTH_REQUIRED/);
-  assert.match(api, /PayVoxAuth\.ready/);
-});
-
-test('shared chrome includes an accessible Google sign-in status area', () => {
-  assert.match(chrome, /pv-auth-status/);
-  assert.match(chrome, /เข้าสู่ระบบด้วย Google/);
-  assert.match(auth, /ออกจากระบบ/);
-});
-
-test('main page waits for authenticated session before polling data', () => {
-  assert.match(app, /PayVoxAuth\.require\(\)/);
-});
-
-test('QR and money-in initializers require authentication directly', () => {
-  assert.match(qr, /PayVoxAuth\.require\(\)\.then/);
-  assert.match(money, /PayVoxAuth\.require\(\)\.then/);
-});
-
-test('sign-out stops polling and invalidates protected API calls', () => {
-  assert.match(auth, /generation/);
-  assert.match(auth, /require: function require\(\) \{[\s\S]*if \(!window\.PayVoxAuth\.isAuthenticated\(\)/);
+test('API passes the opaque session token through the hosted bridge and guards protected calls', () => {
+  assert.match(api, /runner\.clientRequest\(action, payload \|\| \{\}, params \|\| \{\},/);
+  assert.match(api, /PayVoxWorkspace\.getToken\(\)/);
   assert.match(api, /isAuthenticated\(\)/);
-  assert.match(app, /clearInterval/);
+  assert.match(api, /SESSION_EXPIRED/);
 });
 
-test('stale auth bootstrap responses cannot overwrite a newer session result', () => {
-  assert.match(auth, /requestGeneration\s*=\s*\+\+generation/);
-  assert.match(auth, /requestGeneration\s*!==\s*generation/);
+test('protected pages wait for an authenticated workspace before reading data', () => {
+  assert.match(app, /PayVoxWorkspace\.require\(\)/);
+  assert.match(pages[1], /PayVoxWorkspace\.require\(\)\.then/);
+  assert.match(pages[2], /PayVoxWorkspace\.require\(\)\.then/);
 });
 
-test('non-auth bootstrap failures remain distinguishable from sign-in-required', () => {
-  assert.match(auth, /status:\s*failure\.code\s*===\s*['"]AUTH_REQUIRED['"]/);
-  assert.match(auth, /:\s*['"]error['"]/);
+test('workspace ID becomes the default account filter on each device', () => {
+  assert.match(workspace, /PayVoxAccount\.set\(result\.workspaceId\)/);
+  assert.match(workspace, /PayVoxAccount\.set\(window\.PayVoxWorkspace\.workspaceId\(\)\)/);
 });
 
-test('protected pages show an accessible sign-in gate instead of blank content', () => {
-  assert.match(auth, /pv-auth-gate/);
-  assert.match(auth, /createElement/);
-  assert.match(auth, /insertBefore/);
-  assert.match(auth, /PayVoxAuth\.signIn/);
-  assert.match(auth, /PayVoxAuth\.bootstrap/);
-  assert.match(styles, /html\.pv-auth-required\s+\.pv-auth-gate/);
-  assert.match(styles, /html\.pv-auth-required main\s*\{\s*visibility:\s*hidden;/);
-  assert.match(auth, /aria-live/);
-});
-
-test('auth-required state shows only the full-screen gate card', () => {
-  assert.match(styles, /\.pv-auth-gate\s*\{[^}]*inset:\s*0;/s);
-  assert.match(styles, /html\.pv-auth-required body > \[data-pv-chrome="header"\][\s\S]*?display:\s*none;/);
-  assert.match(styles, /html\.pv-auth-required body > \[data-pv-chrome="footer"\][\s\S]*?display:\s*none;/);
-  assert.match(styles, /html\.pv-auth-required body > \[data-pv-chrome="nav"\][\s\S]*?display:\s*none;/);
+test('slips are read through the authenticated private-file action', () => {
+  assert.match(pages[0], /getFileData/);
+  assert.match(pages[2], /payload\.fileUrl = uploaded\.id/);
+  assert.match(readFileSync('backend/Drive.gs', 'utf8'), /function getFileData_/);
 });
