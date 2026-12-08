@@ -6,6 +6,7 @@ const pages = ['docs/index.html', 'docs/qr.html', 'docs/money-in.html']
   .map((path) => readFileSync(path, 'utf8'));
 const api = readFileSync('docs/js/api.js', 'utf8');
 const auth = existsSync('docs/js/auth.js') ? readFileSync('docs/js/auth.js', 'utf8') : '';
+const styles = readFileSync('docs/css/payvox.css', 'utf8');
 const chrome = readFileSync('docs/js/chrome.js', 'utf8');
 const app = readFileSync('docs/js/app.js', 'utf8');
 const qr = readFileSync('docs/qr.html', 'utf8');
@@ -63,4 +64,22 @@ test('stale auth bootstrap responses cannot overwrite a newer session result', (
 test('non-auth bootstrap failures remain distinguishable from sign-in-required', () => {
   assert.match(auth, /status:\s*failure\.code\s*===\s*['"]AUTH_REQUIRED['"]/);
   assert.match(auth, /:\s*['"]error['"]/);
+});
+
+test('protected pages show an accessible sign-in gate instead of blank content', () => {
+  assert.match(auth, /pv-auth-gate/);
+  assert.match(auth, /createElement/);
+  assert.match(auth, /insertBefore/);
+  assert.match(auth, /PayVoxAuth\.signIn/);
+  assert.match(auth, /PayVoxAuth\.bootstrap/);
+  assert.match(styles, /html\.pv-auth-required\s+\.pv-auth-gate/);
+  assert.match(styles, /html\.pv-auth-required main\s*\{\s*visibility:\s*hidden;/);
+  assert.match(auth, /aria-live/);
+});
+
+test('auth-required state shows only the full-screen gate card', () => {
+  assert.match(styles, /\.pv-auth-gate\s*\{[^}]*inset:\s*0;/s);
+  assert.match(styles, /html\.pv-auth-required body > \[data-pv-chrome="header"\][\s\S]*?display:\s*none;/);
+  assert.match(styles, /html\.pv-auth-required body > \[data-pv-chrome="footer"\][\s\S]*?display:\s*none;/);
+  assert.match(styles, /html\.pv-auth-required body > \[data-pv-chrome="nav"\][\s\S]*?display:\s*none;/);
 });
