@@ -19,7 +19,7 @@ test('API selects google.script.run only for Apps Script hosted pages', () => {
 test('auth bootstrap uses the shared request adapter and keeps sign-in available', () => {
   assert.match(auth, /rawRequest\(['"]bootstrap/);
   assert.match(auth, /PAYVOX_APPS_SCRIPT_HOSTED/);
-  assert.match(auth, /window\.open/);
+  assert.match(auth, /PayVoxAuth\.bootstrap\(\)\.catch/);
   assert.doesNotMatch(auth, /localStorage|sessionStorage/);
 });
 

@@ -153,13 +153,13 @@
     signIn: function signIn() {
       var url = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
       if (url) {
-        // Hosted HtmlService pages still open the web-app authorization route
-        // in a new tab; focus then retries the in-memory bridge session.
         if (window.PAYVOX_APPS_SCRIPT_HOSTED === true) {
-          window.open(url + '?action=bootstrap', '_blank', 'noopener');
+          window.PayVoxAuth.bootstrap().catch(function () {});
           return;
         }
-        window.open(url + '?action=bootstrap', '_blank', 'noopener');
+        // GitHub Pages cannot read credentialed Apps Script responses because
+        // the redirect uses wildcard CORS. Hand off to the hosted UI bridge.
+        window.location.href = url + '?page=index';
       }
     },
     signOut: function signOut() {
