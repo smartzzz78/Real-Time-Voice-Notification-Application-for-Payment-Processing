@@ -6,7 +6,7 @@ var ALLOWED_HOSTED_PAGES = {
 };
 
 var HOSTED_FRONTEND_BASE = 'https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/';
-var HOSTED_FRONTEND_VERSION = 'v2';
+var HOSTED_FRONTEND_VERSION = 'v3';
 
 function getHostedPage_(page) {
   var name = String(page || 'index');
@@ -24,7 +24,7 @@ function getHostedPage_(page) {
     if (!html || html.indexOf('<html') < 0) {
       throw new Error('ไม่สามารถโหลดหน้า PayVox ได้');
     }
-    html = rewriteHostedHtml_(html, name, HOSTED_FRONTEND_BASE);
+    html = rewriteHostedHtml_(html, name, HOSTED_FRONTEND_BASE, ScriptApp.getService().getUrl());
     cache.put(key, html, 300);
   }
 
@@ -33,12 +33,18 @@ function getHostedPage_(page) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-function rewriteHostedHtml_(html, page, assetBase) {
+function rewriteHostedHtml_(html, page, assetBase, webAppUrl) {
   var base = assetBase.replace(/\/+$/, '/') ;
   var output = String(html)
-    .replace(/href=["'](?:index\.html)([^"']*)["']/gi, 'href="?page=index$1"')
-    .replace(/href=["'](?:qr\.html)([^"']*)["']/gi, 'href="?page=qr$1"')
-    .replace(/href=["'](?:money-in\.html)([^"']*)["']/gi, 'href="?page=money-in$1"')
+    .replace(/href=["'](?:index\.html)([^"']*)["']/gi, function (_, suffix) {
+      return hostedPageHref_(webAppUrl, 'index', suffix);
+    })
+    .replace(/href=["'](?:qr\.html)([^"']*)["']/gi, function (_, suffix) {
+      return hostedPageHref_(webAppUrl, 'qr', suffix);
+    })
+    .replace(/href=["'](?:money-in\.html)([^"']*)["']/gi, function (_, suffix) {
+      return hostedPageHref_(webAppUrl, 'money-in', suffix);
+    })
     .replace(/(\b(?:src|href)=["'])((?!https?:|\/\/|#|data:|mailto:|javascript:|\?page=)[^"']+)/gi,
       '$1' + base + '$2')
     .replace(/(content=["'])(icons\/[^"']+)/gi, '$1' + base + '$2');
@@ -47,4 +53,9 @@ function rewriteHostedHtml_(html, page, assetBase) {
   return output.indexOf('</head>') >= 0
     ? output.replace('</head>', marker + '</head>')
     : marker + output;
+}
+
+function hostedPageHref_(webAppUrl, page, suffix) {
+  var query = suffix ? '&' + String(suffix).replace(/^[?&]/, '') : '';
+  return 'href="' + webAppUrl + '?page=' + page + query + '"';
 }

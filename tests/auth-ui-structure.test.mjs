@@ -1,15 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const pages = ['docs/index.html', 'docs/qr.html', 'docs/money-in.html', 'docs/login.html']
   .map((path) => readFileSync(path, 'utf8'));
 const api = readFileSync('docs/js/api.js', 'utf8');
 const workspace = readFileSync('docs/js/workspace.js', 'utf8');
+const chrome = readFileSync('docs/js/chrome.js', 'utf8');
 const app = readFileSync('docs/js/app.js', 'utf8');
+const styles = readFileSync('docs/css/payvox.css', 'utf8');
 
 test('all app pages load the shared workspace module and no Google auth module', () => {
-  for (const html of pages) assert.match(html, /js\/workspace\.js\?v=1/);
+  for (const html of pages) assert.match(html, /js\/workspace\.js\?v=2/);
   assert.doesNotMatch(pages.join('\n'), /js\/auth\.js|PayVoxAuth/);
 });
 
@@ -19,6 +22,58 @@ test('login form accepts PromptPay identifier and numeric PIN', () => {
   assert.match(login, /name="pin"/);
   assert.match(login, /pattern="\[0-9\]\{8,32\}"/);
   assert.match(login, /PayVoxWorkspace\.open/);
+});
+
+test('Apps Script login and app navigation stay on the web app URL', () => {
+  assert.match(pages[3], /window\.location\.replace\(hostedPageUrl\('index'\)\)/);
+  assert.match(pages[3], /window\.PayVoxWorkspace\.pageUrl\(page\)/);
+  assert.match(workspace, /function hostedPageUrl\(page, query\)/);
+  assert.match(workspace, /apiUrl \+ '\?page=' \+ encodeURIComponent\(page\)/);
+  assert.match(workspace, /location\.replace\(hostedPageUrl\('login'\)\)/);
+  assert.match(chrome, /window\.PayVoxWorkspace\.pageUrl\(page, query\)/);
+  assert.doesNotMatch(workspace, /location\.(?:href|replace)\s*=\s*['"]\?page=/);
+});
+
+test('chrome mounts only after config and workspace navigation helpers are available', () => {
+  for (const html of pages.slice(0, 3)) {
+    const workspaceLoad = html.indexOf('js/workspace.js?v=2');
+    const chromeMount = html.indexOf('PayVoxChrome.mount');
+    assert.ok(workspaceLoad >= 0 && chromeMount > workspaceLoad);
+  }
+});
+
+test('workspace page URLs resolve to the configured Apps Script endpoint', () => {
+  const location = { search: '?page=login', replace() {} };
+  const session = new Map();
+  const window = {
+    PAYVOX_APPS_SCRIPT_HOSTED: true,
+    APP_CONFIG: { API_URL: 'https://script.google.com/macros/s/test/exec' },
+    location
+  };
+  const context = {
+    window, location, URLSearchParams,
+    sessionStorage: {
+      getItem: (key) => session.get(key) || null,
+      setItem: (key, value) => session.set(key, value),
+      removeItem: (key) => session.delete(key)
+    },
+    document: { documentElement: { classList: { add() {}, remove() {} } } }
+  };
+  vm.runInNewContext(workspace, context);
+  assert.equal(window.PayVoxWorkspace.pageUrl('index'),
+    'https://script.google.com/macros/s/test/exec?page=index');
+  assert.equal(window.PayVoxWorkspace.pageUrl('qr', '?v=8'),
+    'https://script.google.com/macros/s/test/exec?page=qr&v=8');
+});
+
+test('login layout is compact on desktop and mobile without clipping content', () => {
+  assert.match(pages[3], /css\/payvox\.css\?v=15/);
+  assert.match(styles, /\.pv-login-layout\s*\{[^}]*width:\s*min\(100%,\s*960px\)/s);
+  assert.match(styles, /\.pv-login-intro\s*\{[^}]*min-height:\s*440px/s);
+  assert.match(styles, /\.pv-login-intro\s*\{[^}]*display:\s*flex/s);
+  assert.match(styles, /@media \(max-width: 768px\)\s*\{[^]*?\.pv-login-benefits\s*\{\s*display:\s*none/s);
+  assert.match(styles, /@media \(max-width: 768px\)\s*\{[^]*?\.pv-login-card\s*\{\s*padding:\s*20px/s);
+  assert.doesNotMatch(styles, /\.pv-login-main\s*\{[^}]*height:\s*100vh/s);
 });
 
 test('workspace session is stored only for the browser session and handoff is hosted', () => {

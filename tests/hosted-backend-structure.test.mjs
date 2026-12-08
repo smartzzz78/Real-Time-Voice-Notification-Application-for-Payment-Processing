@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import vm from 'node:vm';
 
 const code = readFileSync('backend/Code.gs', 'utf8');
 const hosted = existsSync('backend/HostedFrontend.gs')
@@ -21,6 +22,24 @@ test('hosted frontend uses a fixed source and safe HTML rewriting', () => {
   assert.match(hosted, /rewriteHostedHtml_\s*\(/);
   assert.match(hosted, /PAYVOX_APPS_SCRIPT_HOSTED/);
   assert.match(hosted, /CacheService/);
+});
+
+test('hosted frontend cache version is invalidated for the routed navigation fix', () => {
+  assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v3['"]/);
+});
+
+test('rewritten page links use the Apps Script web app URL, not the sandbox frame URL', () => {
+  assert.match(hosted, /rewriteHostedHtml_\(html, name, HOSTED_FRONTEND_BASE, ScriptApp\.getService\(\)\.getUrl\(\)\)/);
+  const context = {};
+  vm.runInNewContext(hosted, context);
+  const rewritten = context.rewriteHostedHtml_(
+    '<a href="index.html">Home</a><a href="qr.html?v=8">QR</a>',
+    'index',
+    'https://example.github.io/payvox/',
+    'https://script.google.com/macros/s/deployment/exec'
+  );
+  assert.match(rewritten, /href="https:\/\/script\.google\.com\/macros\/s\/deployment\/exec\?page=index"/);
+  assert.match(rewritten, /href="https:\/\/script\.google\.com\/macros\/s\/deployment\/exec\?page=qr&v=8"/);
 });
 
 test('Apps Script exposes a session-protected workspace client bridge', () => {

@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;display=swap">
   <script src="js/icons.js?v=1"></script>
   <link rel="stylesheet" href="css/payvox.css?v=14">
-  <script src="js/chrome.js?v=1"></script>
+  <script src="js/chrome.js?v=2"></script>
 </head>
 <body class="pv-body pv-calm-modern">
 <a class="pv-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
@@ -73,16 +73,16 @@
 
 <div data-pv-chrome="footer"></div>
 <div data-pv-chrome="nav"></div>
-<script>
-  // หน้า QR ไม่มีเสียงเตือนประจำหน้า จึงไม่แสดงปุ่มทดสอบเสียง
-  PayVoxChrome.mount({ title: 'QR ชำระเงิน', active: 'qr', showSound: false });
-</script>
 <div class="pv-toast" id="toast"></div>
 
 <script src="js/config.js?v=1"></script>
 <script src="js/account.js?v=1"></script>
 <script src="js/api.js?v=3"></script>
-<script src="js/workspace.js?v=1"></script>
+<script src="js/workspace.js?v=2"></script>
+<script>
+  // หน้า QR ไม่มีเสียงเตือนประจำหน้า จึงไม่แสดงปุ่มทดสอบเสียง
+  PayVoxChrome.mount({ title: 'QR ชำระเงิน', active: 'qr', showSound: false });
+</script>
 <script src="js/qrcode.js?v=1"></script><script>
 window.PayVoxWorkspace.require().then(function(){
   'use strict';

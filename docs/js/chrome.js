@@ -21,7 +21,7 @@
 
   function pageUrl(page, query) {
     if (window.PAYVOX_APPS_SCRIPT_HOSTED === true) {
-      return '?page=' + page + (query || '');
+      return window.PayVoxWorkspace.pageUrl(page, query);
     }
     return page === 'index' ? 'index.html' : page + '.html' + (query || '');
   }
@@ -41,7 +41,7 @@
         '<div aria-live="polite" class="pv-auth-status" id="pv-auth-status">' +
           '<span>พื้นที่ข้อมูลปลอดภัย</span>' +
           '<button type="button" class="pv-auth-action" aria-label="ออกจากพื้นที่ข้อมูล" ' +
-            'onclick="PayVoxWorkspace.signOut();window.location.href=\'?page=login\'">ออก</button>' +
+            'onclick="PayVoxWorkspace.signOut();window.location.href=PayVoxWorkspace.pageUrl(\'login\')">ออก</button>' +
         '</div>' +
       '</div></header>';
   }

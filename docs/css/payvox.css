@@ -54,7 +54,7 @@ body, .pv-body {
 .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
-/* ---------- Google login page ---------- */
+/* ---------- PromptPay workspace login page ---------- */
 .pv-login-page {
   min-height: 100dvh;
   background: var(--pv-surface-low);
@@ -66,15 +66,18 @@ body, .pv-body {
   padding: 40px 24px calc(40px + env(safe-area-inset-bottom, 0px));
 }
 .pv-login-layout {
-  width: min(100%, 1080px);
+  width: min(100%, 960px);
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 24px;
 }
 .pv-login-intro {
   position: relative;
-  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 440px;
   overflow: hidden;
   padding: 40px;
   border-radius: 24px;
@@ -84,7 +87,7 @@ body, .pv-body {
   position: relative;
   z-index: 1;
   max-width: 440px;
-  margin-top: 68px;
+  margin-top: 24px;
 }
 .pv-login-intro-copy h1 {
   margin: 0;
@@ -286,14 +289,14 @@ body, .pv-body {
   text-underline-offset: 3px;
 }
 @media (max-width: 768px) {
-  .pv-login-main { padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
-  .pv-login-layout { max-width: 440px; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .pv-login-intro { min-height: 0; padding: 24px; }
-  .pv-login-intro-copy { margin-top: 28px; }
+  .pv-login-main { padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .pv-login-layout { max-width: 440px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pv-login-intro { min-height: 0; padding: 20px; }
+  .pv-login-intro-copy { margin-top: 16px; }
   .pv-login-intro-copy h1 { font-size: 30px; line-height: 36px; }
-  .pv-login-benefits { gap: 8px; margin-top: 20px; }
+  .pv-login-benefits { display: none; }
   .pv-login-decoration { display: none; }
-  .pv-login-card { padding: 24px; }
+  .pv-login-card { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pv-login-google { transition: none; }

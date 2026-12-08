@@ -13,8 +13,13 @@
     try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
   }
   function isAuthenticated() { return hosted && !!getToken(); }
+  function hostedPageUrl(page, query) {
+    var apiUrl = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
+    var suffix = query ? '&' + String(query).replace(/^[?&]/, '') : '';
+    return apiUrl + '?page=' + encodeURIComponent(page) + suffix;
+  }
   function redirectToLogin() {
-    if (!hosted || page !== 'login') location.href = '?page=login';
+    if (!hosted || page !== 'login') location.replace(hostedPageUrl('login'));
   }
   function signOut() {
     try {
@@ -37,7 +42,7 @@
       location.replace(apiUrl + '?page=' + encodeURIComponent(page));
     }
   } else if (page !== 'login' && !getToken()) {
-    location.replace('?page=login');
+    location.replace(hostedPageUrl('login'));
   }
 
   window.PayVoxWorkspace = {
@@ -46,6 +51,7 @@
     isAuthenticated: isAuthenticated,
     signOut: signOut,
     redirectToLogin: redirectToLogin,
+    pageUrl: hostedPageUrl,
     workspaceId: function () {
       try { return sessionStorage.getItem(ID_KEY) || ''; } catch (e) { return ''; }
     },
