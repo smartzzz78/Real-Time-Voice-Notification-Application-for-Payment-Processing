@@ -5,6 +5,8 @@ import { readFileSync, existsSync } from 'node:fs';
 const index = readFileSync('docs/index.html', 'utf8');
 const qr = readFileSync('docs/qr.html', 'utf8');
 const money = readFileSync('docs/money-in.html', 'utf8');
+const login = readFileSync('docs/login.html', 'utf8');
+const sharedCss = readFileSync('docs/css/payvox.css', 'utf8');
 const sw = readFileSync('docs/sw.js', 'utf8');
 const manifest = readFileSync('docs/manifest.webmanifest', 'utf8');
 const notFound = readFileSync('docs/404.html', 'utf8');
@@ -64,6 +66,17 @@ test('version และ cache ใหม่', () => {
   assert.match(sw, /payvox-v1\.2\.24-promptpay-pin/);
   assert.match(manifest, /"theme_color":\s*"#245bb0"/);
   assert.match(notFound, /theme-color" content="#245bb0"/);
+});
+
+test('ทุกหน้าใช้ขนาด viewport แบบ responsive โดยไม่บังคับความกว้างหรือความสูง', () => {
+  for (const source of [login, index, qr, money, sharedCss]) {
+    assert.doesNotMatch(source, /width\s*:\s*100vw\b/i);
+    assert.doesNotMatch(source, /min-height\s*:\s*max\(\s*884px\s*,\s*100dvh\s*\)/i);
+  }
+  for (const page of [login, index, qr, money]) {
+    assert.doesNotMatch(page, /<body\b[^>]*\bmin-h-screen\b/i);
+  }
+  assert.match(sharedCss, /html,\s*body\s*\{[^}]*min-height\s*:\s*100dvh/s);
 });
 
 test('viewport ยังอนุญาตให้ผู้ใช้ซูมบนมือถือ', () => {
