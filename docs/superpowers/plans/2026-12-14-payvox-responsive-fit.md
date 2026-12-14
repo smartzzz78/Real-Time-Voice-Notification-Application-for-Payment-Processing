@@ -94,6 +94,7 @@ Expected: no whitespace errors; diff contains only responsive sizing and its tes
 - Verify: `docs/index.html`
 - Verify: `docs/qr.html`
 - Verify: `docs/money-in.html`
+- Modify: `docs/index.html` and `tests/ui-structure.test.mjs` if a route exposes an overflow defect
 
 **Interfaces:**
 - Consumes: responsive styles from Task 2.
@@ -101,7 +102,7 @@ Expected: no whitespace errors; diff contains only responsive sizing and its tes
 
 - [ ] **Step 1: Check layouts at 320, 360, 390, 768, and 1280 CSS px widths**
 
-Use the in-app browser when attached. For each route, confirm document width does not exceed viewport width, controls are not clipped, content scrolls vertically when needed, and tablet/desktop columns remain intact.
+Use the in-app browser when attached, or a local headless Chromium viewport harness. For each route, confirm document width does not exceed viewport width, controls are not clipped, content scrolls vertically when needed, and tablet/desktop columns remain intact. If overflow appears, locate the element extending beyond the viewport, add a targeted failing regression assertion, fix its layout constraint, and rerun the focused test, full suite, and viewport matrix.
 
 - [ ] **Step 2: If browser verification is unavailable, report the limitation**
 

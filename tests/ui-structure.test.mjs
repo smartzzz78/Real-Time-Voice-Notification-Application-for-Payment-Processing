@@ -77,6 +77,8 @@ test('ทุกหน้าใช้ขนาด viewport แบบ responsive �
     assert.doesNotMatch(page, /<body\b[^>]*\bmin-h-screen\b/i);
   }
   assert.match(sharedCss, /html,\s*body\s*\{[^}]*min-height\s*:\s*100dvh/s);
+  const voiceBanner = index.slice(index.indexOf('id="voiceFeedbackBanner"'), index.indexOf('id="audioWaveBars"'));
+  assert.match(voiceBanner, /class="flex items-center gap-3 min-w-0 flex-1"/);
 });
 
 test('viewport ยังอนุญาตให้ผู้ใช้ซูมบนมือถือ', () => {
