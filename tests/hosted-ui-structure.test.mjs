@@ -31,6 +31,11 @@ test('runtime navigation uses Apps Script page routes while preserving GitHub li
   assert.match(chrome, /'\?v=8'/);
 });
 
+test('sign out navigates the top-level Apps Script page to login', () => {
+  assert.match(chrome, /PayVoxWorkspace\.signOut\(\)/);
+  assert.match(chrome, /window\.top\.location\.href=PayVoxWorkspace\.pageUrl/);
+});
+
 test('hosted pages do not register a service worker', () => {
   assert.match(index, /PAYVOX_APPS_SCRIPT_HOSTED/);
   assert.match(index, /serviceWorker\.register/);
