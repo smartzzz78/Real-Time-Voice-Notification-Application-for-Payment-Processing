@@ -28,6 +28,35 @@ test('hosted frontend cache version is invalidated for the routed navigation fix
   assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v3['"]/);
 });
 
+test('hosted frontend adds a mobile viewport meta tag through HtmlService', () => {
+  const metaTags = [];
+  const output = {
+    setTitle() { return this; },
+    addMetaTag(name, content) {
+      metaTags.push({ name, content });
+      return this;
+    },
+    setXFrameOptionsMode() { return this; }
+  };
+  const context = {
+    CacheService: { getScriptCache: () => ({ get: () => null, put() {} }) },
+    UrlFetchApp: { fetch: () => ({ getContentText: () => '<html><head><meta name="viewport" content="width=device-width"></head><body></body></html>' }) },
+    ScriptApp: { getService: () => ({ getUrl: () => 'https://script.google.com/macros/s/test/exec' }) },
+    HtmlService: {
+      createHtmlOutput: () => output,
+      XFrameOptionsMode: { ALLOWALL: 'ALLOWALL' }
+    }
+  };
+  vm.runInNewContext(hosted, context);
+
+  context.getHostedPage_('login');
+
+  assert.deepEqual(metaTags, [{
+    name: 'viewport',
+    content: 'width=device-width, initial-scale=1, viewport-fit=cover'
+  }]);
+});
+
 test('rewritten page links use the Apps Script web app URL, not the sandbox frame URL', () => {
   assert.match(hosted, /rewriteHostedHtml_\(html, name, HOSTED_FRONTEND_BASE, ScriptApp\.getService\(\)\.getUrl\(\)\)/);
   const context = {};
