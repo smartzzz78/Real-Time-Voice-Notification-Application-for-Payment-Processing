@@ -39,10 +39,10 @@ test('ไม่มี gradient ใน token files', () => {
   assert.doesNotMatch(theme, /gradient/i);
 });
 
-test('ฟอนต์เดียวคือ Poppins', () => {
-  assert.match(css, /'Poppins'/);
-  assert.doesNotMatch(css, /Plus Jakarta Sans|Space Grotesk/);
-  assert.doesNotMatch(theme, /Plus Jakarta Sans|Space Grotesk/);
+test('ฟอนต์เดียวคือ IBM Plex Sans Thai', () => {
+  assert.match(css, /'IBM Plex Sans Thai'/);
+  assert.doesNotMatch(css, /'Poppins'|Plus Jakarta Sans|Space Grotesk/);
+  assert.doesNotMatch(theme, /'Poppins'|Plus Jakarta Sans|Space Grotesk/);
 });
 
 test('motion ใช้ curve เดียว', () => {

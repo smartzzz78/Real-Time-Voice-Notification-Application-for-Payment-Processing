@@ -56,12 +56,13 @@ test('nav ระบุหน้าปัจจุบันถูกต้อง'
 
 test('version และ cache ใหม่', () => {
   for (const html of [index, qr, money]) {
-    assert.match(html, /css\/payvox\.css\?v=14/);
+    assert.match(html, /css\/payvox\.css\?v=15/);
     assert.match(html, /js\/icons\.js\?v=1/);
     assert.match(html, /js\/chrome\.js\?v=4/);
+    assert.match(html, /IBM\+Plex\+Sans\+Thai/);
   }
-  assert.match(index, /js\/theme\.js\?v=6/);
-  assert.match(money, /js\/theme\.js\?v=6/);
+  assert.match(index, /js\/theme\.js\?v=7/);
+  assert.match(money, /js\/theme\.js\?v=7/);
   assert.match(index, /js\/app\.js\?v=11/);
   assert.match(sw, /payvox-v1\.2\.24-promptpay-pin/);
   assert.match(manifest, /"theme_color":\s*"#245bb0"/);

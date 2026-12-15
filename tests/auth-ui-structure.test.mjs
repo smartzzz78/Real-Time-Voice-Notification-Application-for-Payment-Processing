@@ -71,9 +71,17 @@ test('login layout is compact on desktop and mobile without clipping content', (
   assert.match(styles, /\.pv-login-layout\s*\{[^}]*width:\s*min\(100%,\s*960px\)/s);
   assert.match(styles, /\.pv-login-intro\s*\{[^}]*min-height:\s*440px/s);
   assert.match(styles, /\.pv-login-intro\s*\{[^}]*display:\s*flex/s);
-  assert.match(styles, /@media \(max-width: 768px\)\s*\{[^]*?\.pv-login-benefits\s*\{\s*display:\s*none/s);
   assert.match(styles, /@media \(max-width: 768px\)\s*\{[^]*?\.pv-login-card\s*\{\s*padding:\s*20px/s);
   assert.doesNotMatch(styles, /\.pv-login-main\s*\{[^}]*height:\s*100vh/s);
+});
+
+test('login status and footer links remain readable at 14px', () => {
+  assert.match(styles, /\.pv-login-status\s*\{[^}]*font-size:\s*14px/s);
+  assert.match(styles, /\.pv-login-links a\s*\{[^}]*font-size:\s*14px/s);
+});
+
+test('login intro omits the three benefit bullets', () => {
+  assert.doesNotMatch(pages[3], /ดูรายการและยอดรวมเงินเข้า|รับการแจ้งเตือนด้วยเสียง|ใช้พื้นที่ข้อมูลร่วมกันหลายอุปกรณ์|ไม่ใช้ Google login หรือ SMS/);
 });
 
 test('workspace session is stored only for the browser session and handoff is hosted', () => {

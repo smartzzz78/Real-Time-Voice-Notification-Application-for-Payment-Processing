@@ -19,9 +19,9 @@ test('login offers new workspace creation and shared-device access without Googl
   assert.doesNotMatch(login, /PayVoxAuth|google-sign-in|เข้าสู่ระบบด้วย Google/i);
 });
 
-test('login fields are accessible and explain PIN security expectations', () => {
+test('login fields are accessible and omit the removed PIN disclaimer', () => {
   assert.match(login, /aria-labelledby/);
   assert.match(login, /<main[^>]*tabindex=["']-1["']/);
   assert.match(login, /autocomplete="current-password"/);
-  assert.match(login, /ผู้ที่รู้ทั้งหมายเลขและ PIN/);
+  assert.doesNotMatch(login, /ผู้ที่รู้ทั้งหมายเลขและ PIN/);
 });

@@ -1,6 +1,6 @@
 /* PayVox — shared UI components ใช้ร่วม index.html / qr.html / money-in.html
    แหล่งความจริงเดียวสำหรับสี ฟอนต์ header nav card button input modal
-   Light theme: ผิวเรียบขาว-ฟ้าอ่อน ฟอนต์เดียว Poppins ไม่มีลายไล่สี */
+   Light theme: ผิวเรียบขาว-ฟ้าอ่อน ฟอนต์เดียว IBM Plex Sans Thai ไม่มีลายไล่สี */
 
 :root {
   --pv-primary: #245bb0;
@@ -43,7 +43,7 @@ html, body { margin: 0; padding: 0; min-height: 100dvh; }
 body, .pv-body {
   background: var(--pv-surface);
   color: var(--pv-on-surface);
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   overscroll-behavior: none;
@@ -96,35 +96,6 @@ body, .pv-body {
   line-height: 40px;
   font-weight: 600;
   text-wrap: balance;
-}
-.pv-login-benefits {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 12px;
-  margin: 32px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.pv-login-benefits li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--pv-on-primary-container);
-  font-size: 14px;
-  line-height: 20px;
-}
-.pv-login-benefits li span {
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  border-radius: 9999px;
-  color: var(--pv-primary);
-  background: var(--pv-surface-lowest);
-  font-size: 14px;
-  font-weight: 600;
 }
 .pv-login-decoration {
   position: absolute;
@@ -265,16 +236,6 @@ body, .pv-body {
   cursor: pointer;
 }
 .pv-login-retry[hidden] { display: none; }
-.pv-login-privacy {
-  margin: 28px 0 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--pv-outline-variant);
-  color: var(--pv-on-surface-variant);
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-  text-wrap: pretty;
-}
 .pv-login-links {
   display: flex;
   justify-content: center;
@@ -283,8 +244,8 @@ body, .pv-body {
 }
 .pv-login-links a {
   color: var(--pv-on-surface-variant);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -294,7 +255,6 @@ body, .pv-body {
   .pv-login-intro { min-height: 0; padding: 20px; }
   .pv-login-intro-copy { margin-top: 16px; }
   .pv-login-intro-copy h1 { font-size: 30px; line-height: 36px; }
-  .pv-login-benefits { display: none; }
   .pv-login-decoration { display: none; }
   .pv-login-card { padding: 20px; }
 }
@@ -334,7 +294,7 @@ body, .pv-body {
 .pv-brand-text { display: flex; flex-direction: column; min-width: 0; }
 .pv-brand-row { display: flex; align-items: center; gap: 8px; }
 .pv-brand-title {
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
   font-size: 20px; font-weight: 600; line-height: 28px;
   color: var(--pv-on-surface);
 }
@@ -394,7 +354,7 @@ body, .pv-body {
   box-shadow: var(--pv-shadow-card);
 }
 .pv-h1, .pv-h2 {
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
   color: var(--pv-on-surface);
   margin: 0 0 8px;
 }
@@ -474,7 +434,7 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
   border-top: 1px solid var(--pv-outline-variant);
 }
 .pv-total {
-  font-family: 'Poppins', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans Thai', system-ui, sans-serif;
   font-size: 32px; font-weight: 700; color: var(--pv-primary);
 }
 .pv-qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; }

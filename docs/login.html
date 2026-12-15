@@ -8,6 +8,9 @@
   <title>เข้าสู่ระบบ | PayVox</title>
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/payvox.css?v=15">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
   <style>
     body { min-height: 100dvh; }
     .pv-login-form { display: grid; gap: 14px; }
@@ -30,11 +33,6 @@
           <h1 id="login-intro-title">ติดตามเงินเข้า<br>ได้ในที่เดียว</h1>
           <p class="pv-login-description">ใช้หมายเลขพร้อมเพย์และ PIN เดียวกันเพื่อเปิดข้อมูลบนอุปกรณ์ของคุณ</p>
         </div>
-        <ul class="pv-login-benefits" aria-label="สิ่งที่ทำได้ใน PayVox">
-          <li><span aria-hidden="true">✓</span> ดูรายการและยอดรวมเงินเข้า</li>
-          <li><span aria-hidden="true">✓</span> รับการแจ้งเตือนด้วยเสียง</li>
-          <li><span aria-hidden="true">✓</span> ใช้พื้นที่ข้อมูลร่วมกันหลายอุปกรณ์</li>
-        </ul>
       </section>
       <section class="pv-login-card" aria-labelledby="login-title">
         <div class="pv-login-copy">
@@ -56,7 +54,6 @@
         <p class="pv-login-status" id="login-status" aria-live="polite" role="status">
           คนแรกที่ลงทะเบียนหมายเลขจะเป็นผู้สร้างพื้นที่นั้น โปรดเก็บ PIN ไว้ให้ปลอดภัย
         </p>
-        <p class="pv-login-privacy">ไม่ใช้ Google login หรือ SMS; ผู้ที่รู้ทั้งหมายเลขและ PIN จะเข้าถึงข้อมูลได้</p>
         <nav class="pv-login-links" aria-label="ลิงก์ข้อมูล">
           <a href="https://github.com/smartzzz78/Real-Time-Voice-Notification-Application-for-Payment-Processing/blob/main/SECURITY.md">ความปลอดภัย</a>
           <a href="https://github.com/smartzzz78/Real-Time-Voice-Notification-Application-for-Payment-Processing/blob/main/README.md">เกี่ยวกับ PayVox</a>
