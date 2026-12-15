@@ -48,15 +48,15 @@
 
   function renderNav(active) {
     var slipLink = active === 'slip'
-      ? '<a aria-current="page" class="pv-nav-item active" data-pv-nav="slip" href="' + pageUrl('index') + '">' +
+      ? '<a aria-current="page" class="pv-nav-item active" data-pv-nav="slip" target="_top" href="' + pageUrl('index') + '">' +
           window.PayVoxIcon('shield-check', 'text-xl') + '<span>ตรวจสลิป &amp; เงินเข้า</span></a>'
-      : '<a class="pv-nav-item" data-pv-nav="slip" href="' + pageUrl('index') + '">' +
+      : '<a class="pv-nav-item" data-pv-nav="slip" target="_top" href="' + pageUrl('index') + '">' +
           window.PayVoxIcon('shield-check', 'text-xl') + '<span>ตรวจสลิป &amp; เงินเข้า</span></a>';
 
     var qrLink = active === 'qr'
-      ? '<a aria-current="page" class="pv-nav-item active" data-pv-nav="qr" href="' + pageUrl('qr', '?v=8') + '">' +
+      ? '<a aria-current="page" class="pv-nav-item active" data-pv-nav="qr" target="_top" href="' + pageUrl('qr', '?v=8') + '">' +
           window.PayVoxIcon('qr-code', 'text-xl') + '<span>QR</span></a>'
-      : '<a class="pv-nav-item" data-pv-nav="qr" href="' + pageUrl('qr', '?v=8') + '">' +
+      : '<a class="pv-nav-item" data-pv-nav="qr" target="_top" href="' + pageUrl('qr', '?v=8') + '">' +
           window.PayVoxIcon('qr-code', 'text-xl') + '<span>QR</span></a>';
 
     return '<nav class="pv-nav pb-safe"><div class="pv-nav-grid">' + slipLink + qrLink + '</div></nav>';

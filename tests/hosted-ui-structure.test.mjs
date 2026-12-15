@@ -27,6 +27,8 @@ test('runtime navigation uses Apps Script page routes while preserving GitHub li
   assert.match(chrome, /pageUrl|PAYVOX_APPS_SCRIPT_HOSTED/);
   assert.match(chrome, /pageUrl\('index'\)/);
   assert.match(chrome, /pageUrl\('qr', '\?v=8'\)/);
+  assert.match(chrome, /target="_top"[^>]*data-pv-nav="qr"|data-pv-nav="qr"[^>]*target="_top"/);
+  assert.match(chrome, /target="_top"[^>]*data-pv-nav="slip"|data-pv-nav="slip"[^>]*target="_top"/);
   assert.match(chrome, /page === 'index' \? 'index\.html'/);
   assert.match(chrome, /'\?v=8'/);
 });
