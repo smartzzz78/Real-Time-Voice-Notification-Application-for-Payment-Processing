@@ -25,7 +25,7 @@ test('hosted frontend uses a fixed source and safe HTML rewriting', () => {
 });
 
 test('hosted frontend cache version is invalidated for the routed navigation fix', () => {
-  assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v3['"]/);
+  assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v4['"]/);
 });
 
 test('hosted frontend adds a mobile viewport meta tag through HtmlService', () => {
