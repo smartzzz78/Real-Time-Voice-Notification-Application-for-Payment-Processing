@@ -4,7 +4,7 @@
   var ID_KEY = 'payvoxWorkspaceId';
   var hosted = window.PAYVOX_APPS_SCRIPT_HOSTED === true;
   var params = new URLSearchParams(window.location.search);
-  var page = params.get('page') || (/qr\.html$/.test(location.pathname) ? 'qr' :
+  var page = window.PAYVOX_HOSTED_PAGE || params.get('page') || (/qr\.html$/.test(location.pathname) ? 'qr' :
     /money-in\.html$/.test(location.pathname) ? 'money-in' :
       /index\.html$/.test(location.pathname) ? 'index' : 'login');
   if (hosted && page !== 'login') document.documentElement.classList.add('pv-workspace-checking');

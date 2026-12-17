@@ -12,7 +12,7 @@ const app = readFileSync('docs/js/app.js', 'utf8');
 const styles = readFileSync('docs/css/payvox.css', 'utf8');
 
 test('all app pages load the shared workspace module and no Google auth module', () => {
-  for (const html of pages) assert.match(html, /js\/workspace\.js\?v=2/);
+  for (const html of pages) assert.match(html, /js\/workspace\.js\?v=3/);
   assert.doesNotMatch(pages.join('\n'), /js\/auth\.js|PayVoxAuth/);
 });
 
@@ -36,7 +36,7 @@ test('Apps Script login and app navigation stay on the web app URL', () => {
 
 test('chrome mounts only after config and workspace navigation helpers are available', () => {
   for (const html of pages.slice(0, 3)) {
-    const workspaceLoad = html.indexOf('js/workspace.js?v=2');
+    const workspaceLoad = html.indexOf('js/workspace.js?v=3');
     const chromeMount = html.indexOf('PayVoxChrome.mount');
     assert.ok(workspaceLoad >= 0 && chromeMount > workspaceLoad);
   }
@@ -64,6 +64,31 @@ test('workspace page URLs resolve to the configured Apps Script endpoint', () =>
     'https://script.google.com/macros/s/test/exec?page=index');
   assert.equal(window.PayVoxWorkspace.pageUrl('qr', '?v=8'),
     'https://script.google.com/macros/s/test/exec?page=qr&v=8');
+});
+
+test('hosted QR route is recognized inside the HtmlService sandbox frame', () => {
+  const redirects = [];
+  const location = { search: '', pathname: '/userCodeAppPanel', replace: (url) => redirects.push(url) };
+  const session = new Map();
+  const window = {
+    PAYVOX_APPS_SCRIPT_HOSTED: true,
+    PAYVOX_HOSTED_PAGE: 'qr',
+    APP_CONFIG: { API_URL: 'https://script.google.com/macros/s/test/exec' },
+    location
+  };
+  const context = {
+    window, location, URLSearchParams,
+    sessionStorage: {
+      getItem: (key) => session.get(key) || null,
+      setItem: (key, value) => session.set(key, value),
+      removeItem: (key) => session.delete(key)
+    },
+    document: { documentElement: { classList: { add() {}, remove() {} } } }
+  };
+  vm.runInNewContext(workspace, context);
+  assert.deepEqual(redirects, [
+    'https://script.google.com/macros/s/test/exec?page=login'
+  ]);
 });
 
 test('login layout is compact on desktop and mobile without clipping content', () => {

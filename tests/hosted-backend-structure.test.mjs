@@ -25,7 +25,7 @@ test('hosted frontend uses a fixed source and safe HTML rewriting', () => {
 });
 
 test('hosted frontend cache version is invalidated for the routed navigation fix', () => {
-  assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v4['"]/);
+  assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v5['"]/);
 });
 
 test('hosted frontend adds a mobile viewport meta tag through HtmlService', () => {
@@ -69,6 +69,14 @@ test('rewritten page links use the Apps Script web app URL, not the sandbox fram
   );
   assert.match(rewritten, /href="https:\/\/script\.google\.com\/macros\/s\/deployment\/exec\?page=index"/);
   assert.match(rewritten, /href="https:\/\/script\.google\.com\/macros\/s\/deployment\/exec\?page=qr&v=8"/);
+  assert.match(rewritten, /PAYVOX_HOSTED_PAGE\s*=\s*["']index["']/);
+  const rewrittenQr = context.rewriteHostedHtml_(
+    '<html><head></head><body></body></html>',
+    'qr',
+    'https://example.github.io/payvox/',
+    'https://script.google.com/macros/s/deployment/exec'
+  );
+  assert.match(rewrittenQr, /PAYVOX_HOSTED_PAGE\s*=\s*["']qr["']/);
 });
 
 test('Apps Script exposes a session-protected workspace client bridge', () => {

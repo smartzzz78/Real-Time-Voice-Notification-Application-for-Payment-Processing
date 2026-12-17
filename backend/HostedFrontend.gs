@@ -6,7 +6,7 @@ var ALLOWED_HOSTED_PAGES = {
 };
 
 var HOSTED_FRONTEND_BASE = 'https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/';
-var HOSTED_FRONTEND_VERSION = 'v4';
+var HOSTED_FRONTEND_VERSION = 'v5';
 
 function getHostedPage_(page) {
   var name = String(page || 'index');
@@ -50,7 +50,8 @@ function rewriteHostedHtml_(html, page, assetBase, webAppUrl) {
       '$1' + base + '$2')
     .replace(/(content=["'])(icons\/[^"']+)/gi, '$1' + base + '$2');
 
-  var marker = '<script>window.PAYVOX_APPS_SCRIPT_HOSTED=true;</script>';
+  var marker = '<script>window.PAYVOX_APPS_SCRIPT_HOSTED=true;window.PAYVOX_HOSTED_PAGE=' +
+    JSON.stringify(page) + ';</script>';
   return output.indexOf('</head>') >= 0
     ? output.replace('</head>', marker + '</head>')
     : marker + output;
