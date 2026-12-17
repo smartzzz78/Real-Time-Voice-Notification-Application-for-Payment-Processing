@@ -1,6 +1,6 @@
 {
-  "name": "PayVox — แจ้งเตือนเงินเข้าด้วยเสียง",
-  "short_name": "PayVox",
+  "name": "RTPVA — Real-Time Payment Voice Alerts",
+  "short_name": "RTPVA",
   "description": "แจ้งเตือนเงินเข้าแบบเรียลไทม์ด้วยเสียง พร้อมฟีดรายการและเครื่องมือตรวจสลิป",
   "id": "./",
   "start_url": "./index.html",

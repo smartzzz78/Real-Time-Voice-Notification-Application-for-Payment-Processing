@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="shell-type" content="mobile_tab">
   <meta name="theme-color" content="#245bb0">
-  <title>PayVox — QR ชำระเงิน</title>
+  <title>RTPVA — QR ชำระเงิน</title>
   <meta name="description" content="สร้าง QR PromptPay สำหรับรับชำระเงินและเลือกสินค้าจาก Google Sheet">
   <meta property="og:image" content="icons/icon-512.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap">
   <script src="js/icons.js?v=1"></script>
   <link rel="stylesheet" href="css/payvox.css?v=18">
-  <script src="js/chrome.js?v=5"></script>
+  <script src="js/chrome.js?v=6"></script>
 </head>
 <body class="pv-body pv-calm-modern">
 <a class="pv-skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
@@ -290,7 +290,7 @@ window.PayVoxWorkspace.require().then(function(){
       var blob = dataUrlToBlob(src);
       var file = new File([blob], 'payvox-qr.png', { type: blob.type });
       if(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
-        await navigator.share({ files: [file], title: 'QR ชำระเงิน PayVox' });
+        await navigator.share({ files: [file], title: 'QR ชำระเงิน RTPVA' });
       }else{
         await saveQr();
       }

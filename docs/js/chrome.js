@@ -34,7 +34,7 @@
 
     return '<header class="pv-header pt-safe"><div class="pv-header-inner">' +
       '<div class="pv-brand"><div class="pv-brand-text"><div class="pv-brand-row">' +
-        '<span class="pv-brand-title">PayVox</span>' +
+        '<span class="pv-brand-title">RTPVA</span>' +
         '<span class="pv-online"><span class="pv-dot"></span>ออนไลน์</span>' +
       '</div><span class="pv-brand-sub">' + escapeHtml(options.title) + '</span></div></div>' +
         '<div class="pv-header-actions">' + soundButton +

@@ -1,6 +1,6 @@
-# PayVox
+# RTPVA
 
-PayVox ช่วยติดตามเงินเข้า ตรวจดูสลิป และสร้าง QR PromptPay สำหรับร้านค้า
+RTPVA (Real-Time Payment Voice Alerts) ช่วยติดตามเงินเข้า ตรวจดูสลิป และสร้าง QR PromptPay สำหรับร้านค้า
 หน้า production ทำงานบน Google Apps Script HtmlService โดยใช้ Google Sheets
 เก็บรายการ และ Google Drive เก็บไฟล์สลิป ส่วน GitHub Pages เป็นหน้า fallback
 
@@ -24,7 +24,7 @@ PayVox ช่วยติดตามเงินเข้า ตรวจดู
 
 | รายการ | ลิงก์ |
 |---|---|
-| Production — เข้าสู่ระบบ PayVox | [เปิด PayVox](https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec?page=login) |
+| Production — เข้าสู่ระบบ RTPVA | [เปิด RTPVA](https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec?page=login) |
 | GitHub Pages — fallback | [เปิดหน้า fallback](https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/) |
 | Source code | [GitHub repository](https://github.com/smartzzz78/Real-Time-Voice-Notification-Application-for-Payment-Processing) |
 

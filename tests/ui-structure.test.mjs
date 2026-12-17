@@ -10,6 +10,7 @@ const login = readFileSync('docs/login.html', 'utf8');
 const sharedCss = readFileSync('docs/css/payvox.css', 'utf8');
 const sw = readFileSync('docs/sw.js', 'utf8');
 const manifest = readFileSync('docs/manifest.webmanifest', 'utf8');
+const manifestJson = JSON.parse(manifest);
 const notFound = readFileSync('docs/404.html', 'utf8');
 
 function ordered(html, ids) {
@@ -62,6 +63,22 @@ test('header controls can shrink without pushing buttons off narrow screens', ()
   assert.match(sharedCss, /\.pv-auth-status\s*\{[^}]*min-width:\s*0/s);
   assert.match(sharedCss, /\.pv-auth-status\s*>\s*span\s*\{[^}]*text-overflow:\s*ellipsis[^}]*white-space:\s*nowrap/s);
   assert.match(sharedCss, /\.pv-auth-action\s*\{[^}]*min-height:\s*44px/s);
+});
+
+test('RTPVA branding is used in browser pages and install metadata', () => {
+  const chrome = readFileSync('docs/js/chrome.js', 'utf8');
+  assert.match(index, /<title>RTPVA —/);
+  assert.match(qr, /<title>RTPVA —/);
+  assert.match(money, /<title>RTPVA —/);
+  assert.match(login, /<title>เข้าสู่ระบบ \| RTPVA/);
+  assert.match(login, /aria-label="RTPVA หน้าหลัก"/);
+  assert.match(notFound, /<title>ไม่พบหน้านี้ — RTPVA/);
+  assert.match(notFound, /name="description" content="ไม่พบหน้าที่คุณต้องการใน RTPVA"/);
+  assert.match(qr, /navigator\.share\(\{ files: \[file\], title: 'QR ชำระเงิน RTPVA' \}\)/);
+  assert.match(chrome, /<span class="pv-brand-title">RTPVA<\/span>/);
+  assert.doesNotMatch(chrome, /<span class="pv-brand-title">PayVox<\/span>/);
+  assert.equal(manifestJson.name, 'RTPVA — Real-Time Payment Voice Alerts');
+  assert.equal(manifestJson.short_name, 'RTPVA');
 });
 
 test('slip references use the authenticated in-app viewer, not dynamic links', () => {
@@ -154,7 +171,7 @@ test('version และ cache ใหม่', () => {
   for (const html of [index, qr, money]) {
     assert.match(html, /css\/payvox\.css\?v=18/);
     assert.match(html, /js\/icons\.js\?v=1/);
-    assert.match(html, /js\/chrome\.js\?v=5/);
+    assert.match(html, /js\/chrome\.js\?v=6/);
     assert.match(html, /IBM\+Plex\+Sans\+Thai/);
   }
   assert.match(login, /css\/payvox\.css\?v=18/);
@@ -162,7 +179,7 @@ test('version และ cache ใหม่', () => {
   assert.match(index, /js\/theme\.js\?v=7/);
   assert.match(money, /js\/theme\.js\?v=7/);
   assert.match(index, /js\/app\.js\?v=11/);
-  assert.match(sw, /payvox-v1\.2\.24-promptpay-pin/);
+  assert.match(sw, /payvox-v1\.2\.25-rtpva-brand/);
   assert.match(manifest, /"theme_color":\s*"#245bb0"/);
   assert.match(notFound, /theme-color" content="#245bb0"/);
 });

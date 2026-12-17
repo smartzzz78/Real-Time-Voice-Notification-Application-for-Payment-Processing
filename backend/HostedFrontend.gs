@@ -6,13 +6,13 @@ var ALLOWED_HOSTED_PAGES = {
 };
 
 var HOSTED_FRONTEND_BASE = 'https://smartzzz78.github.io/Real-Time-Voice-Notification-Application-for-Payment-Processing/';
-var HOSTED_FRONTEND_VERSION = 'v5';
+var HOSTED_FRONTEND_VERSION = 'v6';
 
 function getHostedPage_(page) {
   var name = String(page || 'index');
   if (!ALLOWED_HOSTED_PAGES[name]) {
     return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><title>ไม่พบหน้า</title><h1>ไม่พบหน้า</h1>')
-      .setTitle('PayVox');
+      .setTitle('RTPVA');
   }
 
   var cache = CacheService.getScriptCache();
@@ -22,14 +22,14 @@ function getHostedPage_(page) {
     var source = HOSTED_FRONTEND_BASE + ALLOWED_HOSTED_PAGES[name];
     html = UrlFetchApp.fetch(source, { muteHttpExceptions: true }).getContentText();
     if (!html || html.indexOf('<html') < 0) {
-      throw new Error('ไม่สามารถโหลดหน้า PayVox ได้');
+      throw new Error('ไม่สามารถโหลดหน้า RTPVA ได้');
     }
     html = rewriteHostedHtml_(html, name, HOSTED_FRONTEND_BASE, ScriptApp.getService().getUrl());
     cache.put(key, html, 300);
   }
 
   return HtmlService.createHtmlOutput(html)
-    .setTitle('PayVox')
+    .setTitle('RTPVA')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

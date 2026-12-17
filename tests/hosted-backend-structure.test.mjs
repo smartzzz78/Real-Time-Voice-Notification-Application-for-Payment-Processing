@@ -25,13 +25,14 @@ test('hosted frontend uses a fixed source and safe HTML rewriting', () => {
 });
 
 test('hosted frontend cache version is invalidated for the routed navigation fix', () => {
-  assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v5['"]/);
+  assert.match(hosted, /HOSTED_FRONTEND_VERSION\s*=\s*['"]v6['"]/);
 });
 
 test('hosted frontend adds a mobile viewport meta tag through HtmlService', () => {
   const metaTags = [];
+  const titles = [];
   const output = {
-    setTitle() { return this; },
+    setTitle(title) { titles.push(title); return this; },
     addMetaTag(name, content) {
       metaTags.push({ name, content });
       return this;
@@ -55,6 +56,7 @@ test('hosted frontend adds a mobile viewport meta tag through HtmlService', () =
     name: 'viewport',
     content: 'width=device-width, initial-scale=1, viewport-fit=cover'
   }]);
+  assert.deepEqual(titles, ['RTPVA']);
 });
 
 test('rewritten page links use the Apps Script web app URL, not the sandbox frame URL', () => {
