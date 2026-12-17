@@ -288,7 +288,7 @@ body, .pv-body {
 .pv-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pv-header-actions {
   display: flex; align-items: center; justify-content: flex-end;
-  gap: 10px; flex: none;
+  gap: 10px; min-width: 0; flex: 1 1 auto;
 }
 .pv-brand-icon {
   width: 40px; height: 40px; border-radius: 9999px;
@@ -329,6 +329,7 @@ body, .pv-body {
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer;
   transition: transform var(--pv-duration-move) var(--pv-ease-out), background var(--pv-duration-color) var(--pv-ease-out);
+  flex: none;
 }
 .pv-icon-btn:hover {
   background: var(--pv-surface-container);
@@ -663,8 +664,15 @@ html.pv-auth-required .pv-auth-gate {
   align-items: center;
   gap: 8px;
   max-width: 48vw;
+  min-width: 0;
   color: var(--pv-on-surface-variant);
   font-size: 12px;
+}
+.pv-auth-status > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pv-auth-email {
@@ -684,6 +692,7 @@ html.pv-auth-required .pv-auth-gate {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  flex: none;
 }
 
 @media (max-width: 640px) {
