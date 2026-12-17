@@ -27,6 +27,7 @@ test('ลำดับ section ของหน้าหลักถูกต้�
 
 test('ลำดับ section ของหน้า QR ถูกต้อง', () => {
   assert.ok(isAscending(ordered(qr, ['qr-setup', 'qr-products', 'qr-preview'])));
+  assert.match(qr, /js\/promptpay\.js\?v=1/);
 });
 
 test('ลำดับ section ของหน้าเพิ่มเงินเข้าถูกต้อง', () => {

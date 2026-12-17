@@ -11,10 +11,11 @@ test('Apps Script serves the PromptPay and PIN page by default', () => {
   assert.match(entry, /params\.page\s*\|\|\s*['"]login['"]/);
 });
 
-test('login offers new workspace creation and shared-device access without Google', () => {
+test('login accepts only owner-provisioned workspaces without Google sign-in', () => {
   assert.match(login, /name="workspaceId"/);
   assert.match(login, /name="pin"/);
-  assert.match(login, /first use|คนแรกที่ลงทะเบียน/i);
+  assert.match(login, /เจ้าของระบบตั้งค่าไว้/);
+  assert.match(login, /ติดต่อเจ้าของระบบให้ตั้งค่าก่อน/);
   assert.match(login, /PayVoxWorkspace\.open/);
   assert.doesNotMatch(login, /PayVoxAuth|google-sign-in|เข้าสู่ระบบด้วย Google/i);
 });

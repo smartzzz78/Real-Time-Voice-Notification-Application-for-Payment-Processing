@@ -112,6 +112,43 @@ function createWorkspaceMetadata_(digest, pin) {
   return metadata;
 }
 
+/**
+ * Provision a workspace from the Apps Script editor only.
+ * The trailing underscore keeps this administrative function unavailable to
+ * google.script.run callers; never expose it through clientRequest_.
+ */
+function provisionWorkspace_() {
+  var props = PropertiesService.getScriptProperties();
+  // Run from the Apps Script editor after setting these temporary properties.
+  // Read and delete them immediately; never pass them through a public bridge.
+  workspaceId = props.getProperty('PV_PROVISION_WORKSPACE_ID');
+  pin = props.getProperty('PV_PROVISION_WORKSPACE_PIN');
+  props.deleteProperty('PV_PROVISION_WORKSPACE_ID');
+  props.deleteProperty('PV_PROVISION_WORKSPACE_PIN');
+  if (!workspaceId || !pin) {
+    throw workspaceError_('PROVISIONING_INPUT_REQUIRED', 'กรุณาตั้งค่า Script Properties สำหรับการตั้งค่าพื้นที่ก่อน');
+  }
+  var normalizedId = normalizeWorkspaceId_(workspaceId);
+  var normalizedPin = validateWorkspacePin_(pin);
+  var digest = workspaceDigest_(normalizedId);
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    throw workspaceError_('WORKSPACE_BUSY', 'ระบบกำลังทำงาน กรุณาลองใหม่');
+  }
+  try {
+    if (readWorkspaceMetadata_(digest)) {
+      throw workspaceError_('WORKSPACE_EXISTS', 'พื้นที่นี้ถูกตั้งค่าแล้ว');
+    }
+    createWorkspaceMetadata_(digest, normalizedPin);
+    return {
+      created: true,
+      workspaceLabel: 'PromptPay ••••' + normalizedId.slice(-4)
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function createWorkspaceSession_(digest, workspaceId) {
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   CacheService.getScriptCache().put(
@@ -147,13 +184,12 @@ function openWorkspace_(workspaceId, pin) {
 
     var metadata = readWorkspaceMetadata_(digest);
     if (!metadata) {
-      metadata = createWorkspaceMetadata_(digest, normalizedPin);
-    } else {
-      var candidate = pinVerifier_(normalizedPin, metadata.pinSalt);
-      if (!constantTimeEquals_(candidate, metadata.pinVerifier)) {
-        cache.put(failureKey, String(failures + 1), WORKSPACE_FAILURE_TTL_SECONDS);
-        throw workspaceError_('PIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
-      }
+      throw workspaceError_('WORKSPACE_NOT_FOUND', 'ยังไม่มีพื้นที่นี้ กรุณาติดต่อเจ้าของระบบให้ตั้งค่าพื้นที่ก่อน');
+    }
+    var candidate = pinVerifier_(normalizedPin, metadata.pinSalt);
+    if (!constantTimeEquals_(candidate, metadata.pinVerifier)) {
+      cache.put(failureKey, String(failures + 1), WORKSPACE_FAILURE_TTL_SECONDS);
+      throw workspaceError_('PIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
     }
 
     cache.remove(failureKey);

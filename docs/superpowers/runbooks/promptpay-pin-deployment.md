@@ -9,18 +9,28 @@ Set the web app deployment to:
 - Approve Sheets, Drive, and URL Fetch scopes as the owner.
 - Do not add `userinfo.email`; Google identity is not used for user access.
 
-Anonymous reachability is intentional. Every browser data action except
-`openWorkspace` requires a valid six-hour workspace session. Android `notify`
-instead requires the server-side `NOTIFY_TOKEN` and a configured workspace.
+Anonymous reachability is intentional. Workspace login is public, but every
+identifier must be provisioned by the deployment owner before it can be used.
+Every browser data action except `openWorkspace` requires a valid six-hour workspace session.
+Android `notify` instead requires the server-side
+`NOTIFY_TOKEN` and a configured workspace.
 Never add an API action that reads/writes workspace data without one of these
 checks.
 
 ## First use and workspace behavior
 
-1. Open the Apps Script web app login page.
-2. Enter a 10–15 digit PromptPay identifier and an 8–32 digit numeric PIN.
-3. The first registration creates a new blank Spreadsheet and private Drive
-   folder. It does not import or edit any existing Google-user data.
+1. In Apps Script **Project Settings → Script Properties**, temporarily set
+   `PV_PROVISION_WORKSPACE_ID` and `PV_PROVISION_WORKSPACE_PIN` to the
+   PromptPay identifier and an 8–32 digit numeric PIN. Then run the private
+   `provisionWorkspace_` function from the Apps Script editor. The function
+   removes both temporary properties immediately. This creates a
+   new blank Spreadsheet and private Drive folder; it does not import or edit
+   any existing Google-user data.
+2. The underscore suffix prevents browser `google.script.run` calls from
+   invoking this provisioning function. Do not expose a public provisioning
+   action or remove the suffix.
+3. Open the Apps Script web app login page and enter the provisioned identifier
+   and PIN. Unprovisioned identifiers are rejected.
 4. On another device enter the same normalized identifier and PIN to access
    the shared workspace.
 5. Keep the PIN secret. Anyone who knows both values can access the data.
@@ -59,7 +69,8 @@ may use one.
 
 ## Acceptance checks
 
-1. Register a dedicated test PromptPay ID with a test PIN.
+1. Provision a dedicated test PromptPay ID with a test PIN from the Apps Script
+   editor; verify an unprovisioned ID cannot create a workspace through login.
 2. Confirm the workspace starts empty and has a newly created Sheet and folder.
 3. Sign in from a second browser/device with the same pair and verify the same
    data is visible.

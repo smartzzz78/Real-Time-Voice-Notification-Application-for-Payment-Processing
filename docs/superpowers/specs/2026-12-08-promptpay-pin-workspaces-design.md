@@ -9,8 +9,8 @@ Google.
 ## User decisions
 
 - A PromptPay number identifies the shared workspace; a PIN protects access.
-- The first person to register a number claims that workspace. There is no SMS
-  OTP or proof of number ownership.
+- Workspace provisioning is performed by the deployment owner in the Apps
+  Script editor. Public visitors cannot claim an unprovisioned identifier.
 - Start with empty, new data. Do not migrate, modify, or delete existing
   Google-user spreadsheets.
 
@@ -30,8 +30,8 @@ Google.
 - The hosted Apps Script UI is the app entry point. GitHub Pages routes hand
   off to the equivalent hosted route so all data calls use `google.script.run`
   rather than credentialed cross-origin fetch.
-- The login page accepts a PromptPay identifier and PIN. A new identifier
-  creates a blank workspace; an existing identifier requires the matching PIN.
+- The login page accepts a PromptPay identifier and PIN for an owner-provisioned
+  workspace. The owner-only editor function creates a blank workspace.
 - Normalize numeric identifiers consistently (allow 10–15 digits after
   removing spaces and hyphens).
 - Use the workspace identifier as the default record account filter after
@@ -64,8 +64,8 @@ Google.
 
 ## Acceptance
 
-- A visitor can create a new empty workspace with a valid number and PIN,
-  then access it without Google sign-in.
+- The owner can provision a new empty workspace with a valid number and PIN;
+  a visitor can then access it without Google sign-in.
 - Another device using the same normalized number and PIN sees the same data;
   a different number or wrong PIN cannot access it.
 - A new device defaults to the workspace's PromptPay identifier for record

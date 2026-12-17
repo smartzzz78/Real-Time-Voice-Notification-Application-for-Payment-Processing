@@ -12,7 +12,11 @@ test('deployment docs require owner execution and anonymous PIN authentication',
 
 test('deployment docs describe blank workspaces and preserve existing data', () => {
   assert.match(runbook, /new blank Spreadsheet/);
-  assert.match(runbook, /does not import or edit any existing Google-user data/);
+  assert.match(runbook, /provisionWorkspace_/);
+  assert.match(runbook, /PV_PROVISION_WORKSPACE_ID/);
+  assert.match(runbook, /removes both temporary properties/);
+  assert.match(runbook, /Unprovisioned identifiers are rejected/);
+  assert.match(runbook, /does not import or edit\s+any existing Google-user data/);
   assert.match(runbook, /There is no SMS ownership verification/);
 });
 

@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const code = readFileSync('backend/Code.gs', 'utf8');
 const auth = readFileSync('backend/Auth.gs', 'utf8');
+const workspaceAuth = readFileSync('backend/WorkspaceAuth.gs', 'utf8');
 const sheets = readFileSync('backend/Sheets.gs', 'utf8');
 const drive = readFileSync('backend/Drive.gs', 'utf8');
 const notify = readFileSync('backend/Notify.gs', 'utf8');
@@ -72,7 +73,7 @@ test('client bridge runtime rejects protected reads without a session and scopes
   ]);
 });
 
-test('direct Apps Script entrypoint only allows workspace creation and token-protected notifications anonymously', () => {
+test('direct Apps Script entrypoint allows workspace login and token-protected notifications anonymously', () => {
   const runtime = apiRuntime();
   function request(method, action, extras = {}) {
     const result = runtime.context.handleRequest_({
@@ -86,9 +87,16 @@ test('direct Apps Script entrypoint only allows workspace creation and token-pro
   assert.equal(denied.code, 'SESSION_REQUIRED');
   const opened = request('POST', 'openWorkspace', { payload: { workspaceId: '0812345678', pin: '87654321' } });
   assert.equal(opened.ok, true);
+  assert.equal(runtime.calls.some((call) => call[0] === 'open'), true);
   const notified = request('POST', 'notify', { payload: { token: 'server-token' } });
   assert.equal(notified.ok, true);
   assert.equal(runtime.calls.some((call) => call[0] === 'dispatch' && call[1] === 'notify'), true);
+});
+
+test('owner provisioning is private and is not routed through the browser bridge', () => {
+  assert.match(workspaceAuth, /function provisionWorkspace_\(/);
+  assert.match(workspaceAuth, /function provisionWorkspace_[\s\S]*?createWorkspaceMetadata_/);
+  assert.doesNotMatch(code, /case ['"]provisionWorkspace/);
 });
 
 test('direct API rejects protected actions without a workspace session', () => {

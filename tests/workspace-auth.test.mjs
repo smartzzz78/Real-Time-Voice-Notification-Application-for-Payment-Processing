@@ -112,8 +112,29 @@ test('normalizes PromptPay identifiers and rejects unsupported values', () => {
   assert.throws(() => runtime.context.normalizeWorkspaceId_('123456789'), /PROMPTPAY_INVALID/);
 });
 
-test('first access creates one workspace and the normalized pair reopens it', () => {
+test('an unprovisioned PromptPay identifier cannot claim a workspace', () => {
   const runtime = createRuntime();
+  assert.throws(
+    () => runtime.context.openWorkspace_('081-234-5678', '87654321'),
+    /WORKSPACE_NOT_FOUND/
+  );
+  assert.equal(runtime.spreadsheets.size, 0);
+  assert.equal(runtime.folders.size, 0);
+});
+
+test('owner provisioning creates one workspace and the normalized pair reopens it', () => {
+  const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '081-234-5678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '11111111');
+  assert.throws(
+    () => runtime.context.provisionWorkspace_(),
+    /WORKSPACE_EXISTS/
+  );
+  assert.equal(runtime.properties.has('PV_PROVISION_WORKSPACE_ID'), false);
+  assert.equal(runtime.properties.has('PV_PROVISION_WORKSPACE_PIN'), false);
   const first = runtime.context.openWorkspace_('081-234-5678', '87654321');
   const second = runtime.context.openWorkspace_('0812345678', '87654321');
 
@@ -127,6 +148,9 @@ test('first access creates one workspace and the normalized pair reopens it', ()
 
 test('wrong PIN is rejected and repeated guesses are throttled', () => {
   const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
   runtime.context.openWorkspace_('0812345678', '87654321');
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -137,6 +161,9 @@ test('wrong PIN is rejected and repeated guesses are throttled', () => {
 
 test('PIN is never stored in workspace registry properties', () => {
   const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
   runtime.context.openWorkspace_('0812345678', '87654321');
   const stored = [...runtime.properties.values()].join('\n');
   assert.equal(stored.includes('87654321'), false);
@@ -144,6 +171,12 @@ test('PIN is never stored in workspace registry properties', () => {
 
 test('session token selects only its workspace and expires after six hours', () => {
   const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0912345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '12345678');
+  runtime.context.provisionWorkspace_();
   const a = runtime.context.openWorkspace_('0812345678', '87654321');
   const b = runtime.context.openWorkspace_('0912345678', '12345678');
   const digestA = runtime.context.requireWorkspaceSession_(a.sessionToken);
@@ -157,6 +190,9 @@ test('session token selects only its workspace and expires after six hours', () 
 
 test('workspace IDs are one-way hashed in registry property names', () => {
   const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
   runtime.context.openWorkspace_('0812345678', '87654321');
   assert.ok([...runtime.properties.keys()].every((key) => !key.includes('0812345678')));
 });

@@ -85,7 +85,7 @@
   // หน้า QR ไม่มีเสียงเตือนประจำหน้า จึงไม่แสดงปุ่มทดสอบเสียง
   PayVoxChrome.mount({ title: 'QR ชำระเงิน', active: 'qr', showSound: false });
 </script>
-<script src="js/qrcode.js?v=1"></script><script>
+<script src="js/promptpay.js?v=1"></script><script src="js/qrcode.js?v=1"></script><script>
 window.PayVoxWorkspace.require().then(function(){
   'use strict';
   var products = [];
@@ -173,31 +173,6 @@ window.PayVoxWorkspace.require().then(function(){
     renderQr();
   }
 
-  function crc16(str){
-    var crc = 0xFFFF;
-    for(var i=0;i<str.length;i++){
-      crc ^= str.charCodeAt(i) << 8;
-      for(var j=0;j<8;j++){
-        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
-      }
-    }
-    return ('0000'+crc.toString(16).toUpperCase()).slice(-4);
-  }
-  function tlv(tag, value){ return tag + ('00'+value.length).slice(-2) + value; }
-
-  function promptpayPayload(id, amount){
-    var normalized = String(id||'').replace(/\D/g,'');
-    if(!(normalized.length===10 || normalized.length===13)){
-      return { error:'เลข PromptPay ต้องเป็นเบอร์โทร 10 หลัก หรือเลขบัตรประชาชน 13 หลัก (ตอนนี้ '+normalized.length+' หลัก)' };
-    }
-    var aid = 'A000000677010111';
-    var subTag = normalized.length===13 ? '01' : '02';
-    var merchant = tlv('00',aid) + tlv(subTag,normalized);
-    var amountStr = Number(amount).toFixed(2);
-    var body = tlv('00','01') + tlv('01','12') + tlv('29',merchant) + tlv('53','764') + tlv('54',amountStr) + tlv('58','TH') + '6304';
-    return { payload: body + crc16(body) };
-  }
-
   var qrLibPromise = null;
   function ensureQrLib(){
     if(typeof window.qrcode === 'function') return Promise.resolve();
@@ -226,7 +201,7 @@ window.PayVoxWorkspace.require().then(function(){
       box.innerHTML = '<div class="empty">กรอกเลข PromptPay และเลือกสินค้า</div>';
       detail.textContent = ''; return;
     }
-    var result = promptpayPayload(id,total);
+    var result = window.PromptPayQr.createPayload(id,total);
     if(result.error){
       box.innerHTML = '<div class="empty">'+esc(result.error)+'</div>'; detail.textContent=''; return;
     }
