@@ -46,6 +46,16 @@ test('header ไม่มีภาพและทุกหน้าใช้ chr
   assert.doesNotMatch(readFileSync('docs/js/chrome.js', 'utf8'), /<img/);
 });
 
+test('header groups sound and workspace controls on the right', () => {
+  const chrome = readFileSync('docs/js/chrome.js', 'utf8');
+  assert.match(chrome, /pv-header-actions[\s\S]*?soundButton[\s\S]*?pv-auth-status/);
+  assert.match(chrome, /aria-label="ทดสอบเสียงเตือน"/);
+  assert.match(chrome, /pv-brand[\s\S]*?pv-header-actions/);
+  assert.match(chrome, /pv-auth-status[\s\S]*?ออกจากพื้นที่ข้อมูล/);
+  assert.match(sharedCss, /\.pv-header-actions\s*\{[^}]*display:\s*flex/s);
+  assert.match(sharedCss, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.pv-header-actions/);
+});
+
 test('nav ระบุหน้าปัจจุบันถูกต้อง', () => {
   const chrome = readFileSync('docs/js/chrome.js', 'utf8');
   // chrome.js render nav ร่วม — ลิงก์ active ต้องมาก่อน data-pv-nav และมากับ class active ในเทมเพลตเดียวกัน
@@ -57,13 +67,13 @@ test('nav ระบุหน้าปัจจุบันถูกต้อง'
 
 test('version และ cache ใหม่', () => {
   for (const html of [index, qr, money]) {
-    assert.match(html, /css\/payvox\.css\?v=16/);
+    assert.match(html, /css\/payvox\.css\?v=17/);
     assert.match(html, /js\/icons\.js\?v=1/);
-    assert.match(html, /js\/chrome\.js\?v=4/);
+    assert.match(html, /js\/chrome\.js\?v=5/);
     assert.match(html, /IBM\+Plex\+Sans\+Thai/);
   }
-  assert.match(login, /css\/payvox\.css\?v=16/);
-  assert.match(notFound, /css\/payvox\.css\?v=16/);
+  assert.match(login, /css\/payvox\.css\?v=17/);
+  assert.match(notFound, /css\/payvox\.css\?v=17/);
   assert.match(index, /js\/theme\.js\?v=7/);
   assert.match(money, /js\/theme\.js\?v=7/);
   assert.match(index, /js\/app\.js\?v=11/);

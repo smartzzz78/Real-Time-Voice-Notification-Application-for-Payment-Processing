@@ -92,7 +92,7 @@ test('hosted QR route is recognized inside the HtmlService sandbox frame', () =>
 });
 
 test('login layout is compact on desktop and mobile without clipping content', () => {
-  assert.match(pages[3], /css\/payvox\.css\?v=16/);
+  assert.match(pages[3], /css\/payvox\.css\?v=17/);
   assert.match(styles, /\.pv-login-layout\s*\{[^}]*width:\s*min\(100%,\s*960px\)/s);
   assert.match(styles, /\.pv-login-intro\s*\{[^}]*min-height:\s*440px/s);
   assert.match(styles, /\.pv-login-intro\s*\{[^}]*display:\s*flex/s);

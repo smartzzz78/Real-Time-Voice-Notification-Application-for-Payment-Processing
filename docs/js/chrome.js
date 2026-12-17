@@ -37,12 +37,12 @@
         '<span class="pv-brand-title">PayVox</span>' +
         '<span class="pv-online"><span class="pv-dot"></span>ออนไลน์</span>' +
       '</div><span class="pv-brand-sub">' + escapeHtml(options.title) + '</span></div></div>' +
-        soundButton +
+        '<div class="pv-header-actions">' + soundButton +
         '<div aria-live="polite" class="pv-auth-status" id="pv-auth-status">' +
           '<span>พื้นที่ข้อมูลปลอดภัย</span>' +
           '<button type="button" class="pv-auth-action" aria-label="ออกจากพื้นที่ข้อมูล" ' +
             'onclick="PayVoxWorkspace.signOut();window.top.location.href=PayVoxWorkspace.pageUrl(\'login\')">ออก</button>' +
-        '</div>' +
+        '</div></div>' +
       '</div></header>';
   }
 
