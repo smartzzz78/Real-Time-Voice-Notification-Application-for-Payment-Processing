@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import vm from 'node:vm';
 
 const index = readFileSync('docs/index.html', 'utf8');
 const qr = readFileSync('docs/qr.html', 'utf8');
@@ -61,6 +62,83 @@ test('header controls can shrink without pushing buttons off narrow screens', ()
   assert.match(sharedCss, /\.pv-auth-status\s*\{[^}]*min-width:\s*0/s);
   assert.match(sharedCss, /\.pv-auth-status\s*>\s*span\s*\{[^}]*text-overflow:\s*ellipsis[^}]*white-space:\s*nowrap/s);
   assert.match(sharedCss, /\.pv-auth-action\s*\{[^}]*min-height:\s*44px/s);
+});
+
+test('slip references use the authenticated in-app viewer, not dynamic links', () => {
+  const app = readFileSync('docs/js/app.js', 'utf8');
+  const slipLink = app.match(/var slipLink = r\.fileUrl[\s\S]*?;\r?\n/)[0];
+  assert.match(slipLink, /<button[^>]*onclick="openRecordModal\('\s*\+\s*i\s*\+\s*'\)/);
+  assert.doesNotMatch(slipLink, /href=/i);
+  assert.doesNotMatch(slipLink, /escapeHtml\(r\.fileUrl\)/);
+});
+
+test('slip references reach the authenticated file loader without navigating', async () => {
+  const app = readFileSync('docs/js/app.js', 'utf8');
+  const modalPage = index;
+  const openRecord = app.match(/window\.openRecordModal = function \(i\) \{[\s\S]*?\n  \};/)[0];
+  const modalStart = modalPage.indexOf("var currentSlipObjectUrl = '';");
+  const modalEnd = modalPage.indexOf('function closeSlipModal()', modalStart);
+  const modalCode = modalPage.slice(modalStart, modalEnd);
+
+  async function loadFileFor(fileId) {
+    const requests = [];
+    const classes = { add() {}, remove() {} };
+    const elements = {
+      modalRefCode: { innerText: '' },
+      modalAmount: { innerText: '' },
+      modalCustomerName: { innerText: '' },
+      modalBankName: { innerText: '' },
+      modalTimestamp: { innerText: '' },
+      modalAccountFrom: { innerText: '' },
+      slipEvidenceModal: { classList: classes },
+      'modal-slip-image': { hidden: false, set src(value) { this.imageSrc = value; } }
+    };
+    const image = elements['modal-slip-image'];
+    const runtime = {
+      window: {
+        Api: {
+          request(action, payload, params) {
+            requests.push({ action, payload, params });
+            return Promise.resolve({ base64: '', mimeType: 'image/png' });
+          }
+        },
+        open() { throw new Error('unexpected navigation'); }
+      },
+      document: { getElementById: (id) => elements[id] },
+      URL: { createObjectURL: () => 'blob:private-slip', revokeObjectURL() {} },
+      Blob,
+      Uint8Array,
+      atob: () => '',
+      getAudioContext() {},
+      playTone() {},
+      latestRecords: [{
+        fileUrl: fileId,
+        ref: 'ref-1',
+        amount: 12,
+        customer: 'Buyer',
+        bank: 'Bank',
+        createdAt: '2026-12-17T00:00:00.000Z',
+        account: '0812345678'
+      }],
+      fmtDateTime: () => 'today'
+    };
+    vm.createContext(runtime);
+    vm.runInContext(modalCode + '\n' + openRecord, runtime);
+    runtime.window.openRecordModal(0);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(image.hidden, false);
+    return requests;
+  }
+
+  const maliciousRequests = await loadFileFor('javascript:alert(document.domain)');
+  assert.deepEqual(maliciousRequests.map(({ action, params }) => [action, params.fileId]), [
+    ['getFileData', 'javascript:alert(document.domain)']
+  ]);
+  const validRequests = await loadFileFor('drive-file-id-123');
+  assert.deepEqual(validRequests.map(({ action, params }) => [action, params.fileId]), [
+    ['getFileData', 'drive-file-id-123']
+  ]);
 });
 
 test('nav ระบุหน้าปัจจุบันถูกต้อง', () => {

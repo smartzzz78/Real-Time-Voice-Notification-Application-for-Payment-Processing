@@ -95,50 +95,58 @@ function listRecords_(limitParam, accountParam) {
   var lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
 
-  var values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
   var records = [];
+  var endRow = lastRow;
 
-  for (var i = 0; i < values.length; i++) {
-    var row = values[i];
+  // อ่านจากท้ายชีตเป็นชุด เพื่อหยุดทันทีที่ได้รายการล่าสุดครบตาม limit
+  while (endRow >= 2 && records.length < limit) {
+    var startRow = Math.max(2, endRow - 499);
+    var values = sheet.getRange(startRow, 1, endRow - startRow + 1, HEADERS.length).getValues();
 
-    // แยกรายการตามบัญชี/PromptPay — รหัสตรงกัน (คนละเครื่องได้) จึงเห็นชุดเดียวกัน
-    if (normalizeAccountKey_(row[9]) !== accountKey) continue;
+    for (var i = values.length - 1; i >= 0 && records.length < limit; i -= 1) {
+      var row = values[i];
 
-    var id = String(row[0]).trim();
+      // แยกรายการตามบัญชี/PromptPay — รหัสตรงกัน (คนละเครื่องได้) จึงเห็นชุดเดียวกัน
+      if (normalizeAccountKey_(row[9]) !== accountKey) continue;
 
-    // รองรับแถวที่พิมพ์เพิ่มเองใน Sheet (ไม่ได้ใส่ id):
-    // - แถวว่างทั้งแถว = ข้าม
-    // - มีข้อมูลแต่ไม่มี id = สร้าง id สังเคราะห์จากค่าในแถว เพื่อให้ประกาศเสียงได้
-    if (!id) {
-      var hasData = false;
-      for (var c = 1; c < HEADERS.length; c++) {
-        if (String(row[c]).trim() !== '') { hasData = true; break; }
+      var id = String(row[0]).trim();
+
+      // รองรับแถวที่พิมพ์เพิ่มเองใน Sheet (ไม่ได้ใส่ id):
+      // - แถวว่างทั้งแถว = ข้าม
+      // - มีข้อมูลแต่ไม่มี id = สร้าง id สังเคราะห์จากค่าในแถว เพื่อให้ประกาศเสียงได้
+      if (!id) {
+        var hasData = false;
+        for (var c = 1; c < HEADERS.length; c += 1) {
+          if (String(row[c]).trim() !== '') { hasData = true; break; }
+        }
+        if (!hasData) continue;
+        // ใช้เลขแถวจริง แม้อ่านข้อมูลเป็น batch เพื่อไม่ให้แถวเหมือนกันมี id ซ้ำ
+        id = 'manual-' + (startRow + i) + '-' + [row[1], row[2], row[3], row[4], row[5], row[8]].join('|');
       }
-      if (!hasData) continue;
-      // ใส่เลขแถวด้วย เพื่อไม่ให้แถวเหมือนกันสองแถวได้ id ซ้ำ
-      id = 'manual-' + (i + 2) + '-' + [row[1], row[2], row[3], row[4], row[5], row[8]].join('|');
+
+      // แปลงยอดเงินแบบทนทาน: 1500 / "1,500" / "฿1,500.00" ทำงานได้ทั้งหมด
+      var amountNum = Number(String(row[4]).replace(/[,\s฿]/g, ''));
+      if (!isFinite(amountNum)) amountNum = 0;
+
+      records.push({
+        id: id,
+        ref: String(row[1] || ''),
+        customer: String(row[2] || ''),
+        bank: String(row[3] || ''),
+        amount: amountNum,
+        note: String(row[5] || ''),
+        fileName: String(row[6] || ''),
+        fileUrl: String(row[7] || ''),
+        createdAt: row[8] instanceof Date ? row[8].toISOString() : String(row[8] || ''),
+        account: normalizeAccountKey_(row[9])
+      });
     }
 
-    // แปลงยอดเงินแบบทนทาน: 1500 / "1,500" / "฿1,500.00" ทำงานได้ทั้งหมด
-    var amountNum = Number(String(row[4]).replace(/[,\s฿]/g, ''));
-    if (!isFinite(amountNum)) amountNum = 0;
-
-    records.push({
-      id: id,
-      ref: String(row[1] || ''),
-      customer: String(row[2] || ''),
-      bank: String(row[3] || ''),
-      amount: amountNum,
-      note: String(row[5] || ''),
-      fileName: String(row[6] || ''),
-      fileUrl: String(row[7] || ''),
-      createdAt: row[8] instanceof Date ? row[8].toISOString() : String(row[8] || ''),
-      account: normalizeAccountKey_(row[9])
-    });
+    endRow = startRow - 1;
   }
 
-  // ใหม่สุดก่อน (แถวล่าง = ล่าสุด) และจำกัดจำนวน
-  return records.reverse().slice(0, limit);
+  // อ่านจากแถวล่างขึ้นมาแล้ว จึงเรียงใหม่สุดก่อนอยู่แล้ว
+  return records;
 }
 
 /* ---------- รีเซ็ทยอดรวมวันนี้ (เก็บเวลาไว้ใน Script Properties) ---------- */

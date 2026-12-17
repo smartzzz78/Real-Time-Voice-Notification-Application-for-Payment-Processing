@@ -82,9 +82,9 @@
     var meta = escapeHtml(fmtDateTime(r.createdAt)) +
       (r.ref ? ' &middot; Ref: ' + escapeHtml(r.ref) : '');
     var slipLink = r.fileUrl
-      ? '<a class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-0.5 hover:underline" href="' +
-        escapeHtml(r.fileUrl) + '" target="_blank" rel="noopener"><span>ดูไฟล์สลิป</span>' +
-        PayVoxIcon('caret-right', 'text-xs') + '</a>'
+      ? '<button type="button" class="font-label-sm text-label-sm text-secondary font-bold flex items-center gap-0.5 hover:underline" onclick="openRecordModal(' +
+        i + ')"><span>ดูไฟล์สลิป</span>' +
+        PayVoxIcon('caret-right', 'text-xs') + '</button>'
       : '<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">บันทึกแล้ว</span>';
 
     return (

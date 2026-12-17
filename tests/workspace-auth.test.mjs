@@ -116,10 +116,38 @@ test('an unprovisioned PromptPay identifier cannot claim a workspace', () => {
   const runtime = createRuntime();
   assert.throws(
     () => runtime.context.openWorkspace_('081-234-5678', '87654321'),
-    /WORKSPACE_NOT_FOUND/
+    /LOGIN_INVALID/
   );
   assert.equal(runtime.spreadsheets.size, 0);
   assert.equal(runtime.folders.size, 0);
+});
+
+test('unknown workspaces and incorrect PINs expose the same login failure', () => {
+  const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
+
+  let unknownError;
+  let wrongPinError;
+  assert.throws(
+    () => runtime.context.openWorkspace_('0912345678', '11111111'),
+    (error) => { unknownError = error; return true; }
+  );
+  assert.throws(
+    () => runtime.context.openWorkspace_('0812345678', '11111111'),
+    (error) => { wrongPinError = error; return true; }
+  );
+  assert.equal(unknownError.code, wrongPinError.code);
+  assert.equal(unknownError.message, wrongPinError.message);
+});
+
+test('repeated attempts for an unknown workspace are throttled', () => {
+  const runtime = createRuntime();
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    assert.throws(() => runtime.context.openWorkspace_('0912345678', '11111111'), /LOGIN_INVALID/);
+  }
+  assert.throws(() => runtime.context.openWorkspace_('0912345678', '11111111'), /LOGIN_THROTTLED/);
 });
 
 test('owner provisioning creates one workspace and the normalized pair reopens it', () => {
@@ -154,7 +182,7 @@ test('wrong PIN is rejected and repeated guesses are throttled', () => {
   runtime.context.openWorkspace_('0812345678', '87654321');
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /PIN_INVALID/);
+    assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /LOGIN_INVALID/);
   }
   assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /LOGIN_THROTTLED/);
 });

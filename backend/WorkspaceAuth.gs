@@ -179,17 +179,18 @@ function openWorkspace_(workspaceId, pin) {
   try {
     var failures = Number(cache.get(failureKey) || 0);
     if (failures >= WORKSPACE_FAILURE_LIMIT) {
-      throw workspaceError_('LOGIN_THROTTLED', 'ลอง PIN ผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่');
+      throw workspaceError_('LOGIN_THROTTLED', 'ลองเข้าสู่ระบบหลายครั้ง กรุณารอสักครู่แล้วลองใหม่');
     }
 
     var metadata = readWorkspaceMetadata_(digest);
     if (!metadata) {
-      throw workspaceError_('WORKSPACE_NOT_FOUND', 'ยังไม่มีพื้นที่นี้ กรุณาติดต่อเจ้าของระบบให้ตั้งค่าพื้นที่ก่อน');
+      cache.put(failureKey, String(failures + 1), WORKSPACE_FAILURE_TTL_SECONDS);
+      throw workspaceError_('LOGIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
     }
     var candidate = pinVerifier_(normalizedPin, metadata.pinSalt);
     if (!constantTimeEquals_(candidate, metadata.pinVerifier)) {
       cache.put(failureKey, String(failures + 1), WORKSPACE_FAILURE_TTL_SECONDS);
-      throw workspaceError_('PIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
+      throw workspaceError_('LOGIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
     }
 
     cache.remove(failureKey);

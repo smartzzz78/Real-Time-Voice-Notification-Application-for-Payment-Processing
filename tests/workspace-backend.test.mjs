@@ -49,6 +49,24 @@ function bodyOf(source, name, nextName) {
   return source.slice(start, end);
 }
 
+function listRecordsRuntime(rows) {
+  const reads = [];
+  const sheet = {
+    getLastRow: () => rows.length + 1,
+    getRange(startRow, startColumn, rowCount, columnCount) {
+      reads.push([startRow, rowCount]);
+      return {
+        getValues: () => rows.slice(startRow - 2, startRow - 2 + rowCount)
+          .map((row) => row.slice(startColumn - 1, startColumn - 1 + columnCount))
+      };
+    }
+  };
+  const context = { console, Date };
+  vm.runInNewContext(sheets, context);
+  context.getSheet_ = () => sheet;
+  return { context, reads };
+}
+
 test('client bridge permits workspace opening but guards every data action', () => {
   const bridge = bodyOf(code, 'clientRequest', 'dispatchAction_');
   assert.match(bridge, /name\s*===\s*['"]openWorkspace['"]/);
@@ -112,6 +130,63 @@ test('all spreadsheet and reset data resolve under the active workspace', () => 
   assert.match(sheets, /PropertiesService\.getScriptProperties\(\)/);
   assert.match(sheets, /workspaceDigest/);
   assert.doesNotMatch(sheets, /getUserProperties/);
+});
+
+test('transaction feed scans newest batches only and preserves row IDs and order', () => {
+  const rows = Array.from({ length: 1000 }, (_, index) => [
+    `other-${index + 2}`, '', '', '', 1, '', '', '', '2026-12-01T00:00:00.000Z', '0999999999'
+  ]);
+  rows[10] = ['older', '', '', '', 2, '', '', '', '2026-12-01T00:00:00.000Z', '0812345678'];
+  rows[998] = ['latest-1000', '', '', '', 3, '', '', '', '2026-12-02T00:00:00.000Z', '0812345678'];
+  rows[999] = ['', 'ref-new', 'Buyer', 'Bank', 4, 'note', '', '', '2026-12-03T00:00:00.000Z', '0812345678'];
+  const runtime = listRecordsRuntime(rows);
+
+  const records = runtime.context.listRecords_('2', '081-234-5678');
+
+  assert.deepEqual(JSON.parse(JSON.stringify(records.map((record) => record.id))), [
+    'manual-1001-ref-new|Buyer|Bank|4|note|2026-12-03T00:00:00.000Z',
+    'latest-1000'
+  ]);
+  assert.deepEqual(runtime.reads, [[502, 500]]);
+});
+
+test('transaction feed returns no results for an empty sheet without a zero-row range', () => {
+  const runtime = listRecordsRuntime([]);
+  assert.deepEqual(JSON.parse(JSON.stringify(runtime.context.listRecords_('100', ''))), []);
+  assert.deepEqual(runtime.reads, []);
+});
+
+test('transaction feed exhausts older batches when account matches are below the limit', () => {
+  const rows = Array.from({ length: 1001 }, (_, index) => [
+    `other-${index}`, '', '', '', 1, '', '', '', '2026-12-01T00:00:00.000Z', '0999999999'
+  ]);
+  rows[0] = ['old-match', '', '', '', 2, '', '', '', '2026-12-01T00:00:00.000Z', '0812345678'];
+  rows[1000] = ['new-match', '', '', '', 3, '', '', '', '2026-12-02T00:00:00.000Z', '0812345678'];
+  const runtime = listRecordsRuntime(rows);
+
+  const records = runtime.context.listRecords_('10', '0812345678');
+
+  assert.deepEqual(JSON.parse(JSON.stringify(records.map((record) => record.id))), ['new-match', 'old-match']);
+  assert.deepEqual(runtime.reads, [[503, 500], [3, 500], [2, 1]]);
+});
+
+test('summary includes matching transactions beyond the first feed batch', () => {
+  const rows = Array.from({ length: 1001 }, (_, index) => [
+    `row-${index + 2}`, '', '', '', 1, '', '', '', '2026-12-01T00:00:00.000Z', '0812345678'
+  ]);
+  const runtime = listRecordsRuntime(rows);
+  runtime.context.Session = { getScriptTimeZone: () => 'UTC' };
+  runtime.context.Utilities = {
+    formatDate: (date, timezone, format) => format === 'yyyy-MM-dd' ? '2026-12-17' : '00:00',
+    parseDate: () => new Date('2026-12-17T00:00:00.000Z')
+  };
+  runtime.context.getTotalResetAt_ = () => null;
+
+  const summary = runtime.context.summarizeRecords_('0812345678');
+
+  assert.equal(summary.totalCount, 1001);
+  assert.equal(summary.totalAmount, 1001);
+  assert.deepEqual(runtime.reads, [[2, 1001]]);
 });
 
 test('Android notify retains its token and is assigned to its configured workspace', () => {
