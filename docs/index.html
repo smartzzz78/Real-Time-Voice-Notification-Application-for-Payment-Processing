@@ -551,34 +551,14 @@
 
   // 4. ปุ่ม 'สแกน QR Code', 'เปิดกล้องตรวจ', 'เลือกรูปสลิป'
   function startSlipVerificationFlow(sourceType = 'camera') {
-    getAudioContext();
-    playTone(880, 0.1, 'sine', 0.25);
-
-    const processingOverlay = document.getElementById('scannerProcessingView');
-    const processingText = document.getElementById('scannerProcessingText');
-    
-    processingOverlay.classList.remove('hidden');
-    processingOverlay.classList.add('flex');
-    processingText.innerText = sourceType === 'camera' 
-      ? 'ตรวจพบ Mini QR Code กำลังยืนยันผ่าน NDID & ธนาคาร...' 
-      : 'อัปโหลดภาพสลิป กำลังตรวจสอบลายเซ็น ธปท....';
-
-    setTimeout(() => {
-      processingOverlay.classList.add('hidden');
-      processingOverlay.classList.remove('flex');
-
-      // Harmonic Ding-Dong + ขานยอดเงิน
-      playHarmonicDingDong();
-      setTimeout(() => {
-        speakThai(moneyInSpeech(150));
-      }, 300);
-
-      showToast('ตรวจสอบสลิปสำเร็จ', 'เงินเข้า 150 บาท', false);
-
-      setTimeout(() => {
-        openSlipModal('2023112414285192', '150.00', 'คุณกิตติศักดิ์ ร.', 'กสิกรไทย (K PLUS)', 'วันนี้, 14:28:45 น.', 'xxx-x-x1482-9');
-      }, 450);
-    }, 1100);
+    // This page has no real camera/slip verification integration yet.
+    showToast(
+      'ยังไม่พร้อมใช้งาน',
+      sourceType === 'camera'
+        ? 'ยังไม่สามารถสแกนหรือตรวจสอบสลิปจากกล้องได้'
+        : 'ยังไม่สามารถตรวจสอบภาพสลิปที่เลือกได้',
+      true
+    );
   }
 
   function simulateUploadSlip(event) {

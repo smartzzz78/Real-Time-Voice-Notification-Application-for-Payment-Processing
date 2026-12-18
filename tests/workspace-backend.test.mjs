@@ -9,6 +9,7 @@ const workspaceAuth = readFileSync('backend/WorkspaceAuth.gs', 'utf8');
 const sheets = readFileSync('backend/Sheets.gs', 'utf8');
 const drive = readFileSync('backend/Drive.gs', 'utf8');
 const notify = readFileSync('backend/Notify.gs', 'utf8');
+const indexPage = readFileSync('docs/index.html', 'utf8');
 const manifest = JSON.parse(readFileSync('backend/appsscript.json', 'utf8'));
 
 function apiRuntime() {
@@ -193,6 +194,19 @@ test('Android notify retains its token and is assigned to its configured workspa
   assert.match(notify, /payload\.token[\s\S]*expected/);
   assert.match(notify, /workspaceDigest_\s*\(/);
   assert.match(notify, /withWorkspace_\s*\(/);
+});
+
+test('notification configuration helpers are private to the Apps Script editor', () => {
+  assert.match(notify, /function setNotifyToken_\(/);
+  assert.match(notify, /function setNotifyAccount_\(/);
+  assert.doesNotMatch(notify, /function setNotifyToken\(/);
+  assert.doesNotMatch(notify, /function setNotifyAccount\(/);
+});
+
+test('slip verification flow does not claim an unverified payment succeeded', () => {
+  const flow = bodyOf(indexPage, 'startSlipVerificationFlow', 'simulateUploadSlip');
+  assert.match(flow, /ยังไม่พร้อมใช้งาน/);
+  assert.doesNotMatch(flow, /NDID|ธปท|ตรวจสอบสลิปสำเร็จ|เงินเข้า 150 บาท|openSlipModal/);
 });
 
 test('workspace files are private and returned only after workspace lookup', () => {

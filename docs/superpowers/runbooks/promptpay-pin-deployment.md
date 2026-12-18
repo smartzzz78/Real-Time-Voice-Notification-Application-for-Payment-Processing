@@ -84,7 +84,7 @@ may use one.
 
 ## Android notifications
 
-Run `setNotifyToken('<secret of at least 20 characters>')` and
-`setNotifyAccount('<registered PromptPay ID>')` from the Apps Script editor.
+Run `setNotifyToken_('<secret of at least 20 characters>')` and
+`setNotifyAccount_('<registered PromptPay ID>')` from the Apps Script editor.
 The Android client continues to use the token; the configured workspace must
 already be registered. Re-run these checks after changing the token or target.

@@ -21,7 +21,7 @@ function getNotifyToken_() {
 
 /**
  * บัญชีของรายการที่แอป Android ส่งมา (APK เดิมไม่ได้ส่ง account)
- * ตั้งครั้งเดียวจาก Apps Script editor: setNotifyAccount('0812345678')
+ * ตั้งครั้งเดียวจาก Apps Script editor: setNotifyAccount_('0812345678')
  * ถ้าไม่ตั้ง = "บัญชีหลัก" (ค่าว่าง) และยังเห็นรายการเก่าทั้งหมด
  */
 function getNotifyAccount_() {
@@ -105,9 +105,9 @@ function notifyRecord_(payload) {
 
 /**
  * ตั้ง token สำหรับรับแจ้งเตือน (รันจาก Apps Script editor ครั้งเดียว)
- * ใช้ในกรณีที่ต้องการเปลี่ยน token ด้วยตัวเอง
+ * ใช้ในกรณีที่ต้องการเปลี่ยน token ด้วยตัวเองจาก Apps Script editor
  */
-function setNotifyToken(token) {
+function setNotifyToken_(token) {
   token = String(token || '').trim();
   if (token.length < 20) {
     throw new Error('token ต้องยาวอย่างน้อย 20 ตัวอักษร');
@@ -118,10 +118,10 @@ function setNotifyToken(token) {
 
 /**
  * กำหนดบัญชีที่รับรายการแจ้งเตือนอัตโนมัติ (รันจาก Apps Script editor ครั้งเดียว)
- * ใช้เลข PromptPay เดียวกับที่กรอกในหน้าเว็บ เช่น setNotifyAccount('0812345678')
- * เรียก setNotifyAccount('') เพื่อกลับไปใช้ "บัญชีหลัก"
+ * ใช้เลข PromptPay เดียวกับที่กรอกในหน้าเว็บ เช่น setNotifyAccount_('0812345678')
+ * เรียก setNotifyAccount_('') เพื่อกลับไปใช้ "บัญชีหลัก"
  */
-function setNotifyAccount(account) {
+function setNotifyAccount_(account) {
   var key = normalizeAccountKey_(account);
   PropertiesService.getScriptProperties().setProperty(NOTIFY_ACCOUNT_PROP, key);
   return { ok: true, account: key };
