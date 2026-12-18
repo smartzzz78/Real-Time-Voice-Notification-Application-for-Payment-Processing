@@ -1,7 +1,7 @@
 <!-- ตรวจสอบสลิปแท้ & ป้องกันสลิปปลอม (Slip Verify) - แก้ไขบัคสมบูรณ์ -->
 <!DOCTYPE html>
 
-<html lang="th"><head><title>RTPVA — ตรวจสลิปและเงินเข้า</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ตรวจสลิปโอนเงิน รับแจ้งเตือนยอดเงินเข้าและดูรายการล่าสุดใน RTPVA"/><meta property="og:image" content="icons/icon-512.png"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=18" rel="stylesheet"/>
+<html lang="th"><head><title>RTPVA — เงินเข้าและรายการ</title><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><meta name="description" content="ติดตามยอดเงินเข้าและดูรายการล่าสุดใน RTPVA ฟังก์ชันสแกนและตรวจสอบสลิปยังไม่พร้อมใช้งาน"/><meta property="og:image" content="icons/icon-512.png"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script src="js/icons.js?v=1"></script><link href="css/payvox.css?v=18" rel="stylesheet"/>
 <link rel="manifest" href="manifest.webmanifest"/><meta name="theme-color" content="#245bb0"/><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/><link rel="icon" type="image/png" href="icons/icon-192.png"/>
 <style>@layer base{html,body{margin:0;padding:0;background-color:#f8fbff;color:#132a52;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
 @keyframes soundwave { 0%, 100% { height: 6px; } 50% { height: 22px; } }
@@ -105,11 +105,11 @@
 <script>document.write(PayVoxIcon('qr-code', 'text-xl'))</script>
 </div>
 <div>
-<h2 class="font-title-md text-title-md text-on-surface leading-snug">สแกน Mini QR Code สลิป</h2>
-<p class="font-label-sm text-label-sm text-on-surface-variant">ยิงกล้องตรวจ หรือ อัปโหลดภาพจากแกลเลอรี</p>
+<h2 class="font-title-md text-title-md text-on-surface leading-snug">สแกนสลิป (ยังไม่พร้อมใช้งาน)</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">ยังไม่มีระบบสแกนหรือยืนยันการชำระเงินจริง</p>
 </div>
 </div>
-<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold active:scale-95 transition-transform shadow-xs" onclick="playSlipChimeDemo()" title="ทดสอบเสียงยืนยันสลิปแท้">
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold active:scale-95 transition-transform shadow-xs" onclick="playSlipChimeDemo()" title="ทดลองเสียงเตือน (ไม่ใช่ผลตรวจสลิป)">
 <script>document.write(PayVoxIcon('speaker-high', 'text-lg'))</script>
 <span>เสียงเตือนสลิป</span>
 </button>
@@ -134,14 +134,14 @@
 <div class="w-12 h-12 rounded-full bg-inverse-on-surface/10 flex items-center justify-center text-primary-fixed mb-0.5">
 <script>document.write(PayVoxIcon('crosshair', 'text-2xl'))</script>
 </div>
-<span class="font-label-lg text-label-lg text-inverse-on-surface font-semibold" id="scannerTitle">จ่อกล้องไปที่ QR Code บนสลิป</span>
-<span class="font-label-sm text-label-sm text-inverse-on-surface/70" id="scannerSubtitle">ระบบเทียบชื่อผู้รับ ยอดเงิน และเวลาโอนแบบเรียลไทม์</span>
+<span class="font-label-lg text-label-lg text-inverse-on-surface font-semibold" id="scannerTitle">ระบบสแกนสลิปยังไม่พร้อมใช้งาน</span>
+<span class="font-label-sm text-label-sm text-inverse-on-surface/70" id="scannerSubtitle">หน้านี้ยังไม่สามารถตรวจสอบสลิปหรือยืนยันเงินเข้าได้</span>
 </div>
 <!-- Processing View Overlay (Hidden by default) -->
 <div class="absolute inset-0 bg-inverse-surface/90 backdrop-blur-xs hidden flex-col items-center justify-center gap-2.5 z-20" id="scannerProcessingView">
 <div class="w-10 h-10 border-3 border-primary-fixed border-t-transparent rounded-full animate-spin"></div>
-<span class="font-label-lg text-label-lg text-primary-fixed font-bold" id="scannerProcessingText">กำลังตรวจสอบกับ NDID &amp; ธนาคาร...</span>
-<span class="font-label-sm text-label-sm text-inverse-on-surface/70">ตรวจลายมือชื่อดิจิทัล &amp; ยอดเงินเข้าจริง</span>
+<span class="font-label-lg text-label-lg text-primary-fixed font-bold" id="scannerProcessingText">กำลังดำเนินการ...</span>
+<span class="font-label-sm text-label-sm text-inverse-on-surface/70">ไม่ใช่การยืนยันจากธนาคาร</span>
 </div>
 <!-- Scanner Action Trigger Overlay -->
 <div class="absolute bottom-2.5 right-2.5 flex items-center gap-2 z-10">
@@ -155,7 +155,7 @@
 <div class="grid grid-cols-2 gap-space-xs pt-1">
 <button class="h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-98 transition-transform" onclick="startSlipVerificationFlow('camera')">
 <script>document.write(PayVoxIcon('camera', 'text-xl'))</script>
-<span>เปิดกล้องตรวจ</span>
+<span>ลองเปิดกล้อง</span>
 </button>
 <label class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-98 transition-transform">
 <input accept="image/*" class="hidden" onchange="simulateUploadSlip(event)" type="file"/>
@@ -247,8 +247,8 @@
 <script>document.write(PayVoxIcon('seal-check', 'text-lg'))</script>
 </div>
 <div>
-<h3 class="font-title-md text-title-md text-on-surface font-bold">หลักฐานสลิปทางการ (Slip Proof)</h3>
-<span class="font-label-sm text-label-sm text-primary font-semibold">ตรวจสอบตรงกับฐานข้อมูล BOT &amp; NDID</span>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">รายละเอียดรายการเงินเข้า</h3>
+<span class="font-label-sm text-label-sm text-primary font-semibold">ข้อมูลที่บันทึกไว้ ไม่ใช่การยืนยันจากธนาคาร</span>
 </div>
 </div>
 <!-- Bank Slip Simulation Card -->
@@ -263,7 +263,7 @@
 </div>
 <span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
 <script>document.write(PayVoxIcon('check', 'text-xs'))</script>
-<span>โอนเงินสำเร็จ</span>
+<span>บันทึกรายการแล้ว</span>
 </span>
 </div>
 <!-- Slip Amount -->
@@ -308,8 +308,8 @@
 <script>document.write(PayVoxIcon('qr-code', 'text-3xl'))</script>
 </div>
 <div class="flex flex-col">
-<span class="font-label-md text-label-md font-bold text-on-surface">Mini QR Code ผ่านการตรวจสอบ</span>
-<span class="font-label-sm text-label-sm text-primary font-medium">Digital Signature ถูกต้องตรงตามมาตรฐาน ธปท.</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">ข้อมูลจากรายการที่บันทึก</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">ไม่ได้ตรวจสอบ QR หรือลายมือชื่อดิจิทัล</span>
 </div>
 </div>
 </div>
@@ -688,21 +688,6 @@
     setTimeout(() => playTone(1600, 0.16, 'triangle', 0.25), 230);
 
     showToast('กำลังพิมพ์ใบเสร็จ', `ส่งคำสั่งยอด ฿${amount} ไปยังเครื่องพิมพ์บลูทูธแล้ว`, false);
-  }
-
-  function refreshSlipFeed() {
-    getAudioContext();
-    playTone(700, 0.1, 'sine', 0.2);
-    const syncIcon = document.getElementById('syncIcon');
-    syncIcon.classList.add('animate-spin');
-    
-    showToast('ซิงก์ข้อมูลธนาคาร', 'กำลังดึงรายการรับโอนเงินล่าสุดจาก BOT Gateway...', false);
-
-    setTimeout(() => {
-      syncIcon.classList.remove('animate-spin');
-      playHarmonicDingDong();
-      showToast('ซิงก์สมบูรณ์', 'รายการล่าสุดถูกโหลดแล้ว', false);
-    }, 700);
   }
 
   // Global App Shell header chime hook

@@ -10,6 +10,7 @@ const sheets = readFileSync('backend/Sheets.gs', 'utf8');
 const drive = readFileSync('backend/Drive.gs', 'utf8');
 const notify = readFileSync('backend/Notify.gs', 'utf8');
 const indexPage = readFileSync('docs/index.html', 'utf8');
+const appScript = readFileSync('docs/js/app.js', 'utf8');
 const manifest = JSON.parse(readFileSync('backend/appsscript.json', 'utf8'));
 
 function apiRuntime() {
@@ -207,6 +208,10 @@ test('slip verification flow does not claim an unverified payment succeeded', ()
   const flow = bodyOf(indexPage, 'startSlipVerificationFlow', 'simulateUploadSlip');
   assert.match(flow, /ยังไม่พร้อมใช้งาน/);
   assert.doesNotMatch(flow, /NDID|ธปท|ตรวจสอบสลิปสำเร็จ|เงินเข้า 150 บาท|openSlipModal/);
+  assert.match(indexPage, /ยังไม่มีระบบสแกนหรือยืนยันการชำระเงินจริง/);
+  assert.doesNotMatch(indexPage, /ตรวจสอบตรงกับฐานข้อมูล BOT|Digital Signature ถูกต้อง|Mini QR Code ผ่านการตรวจสอบ/);
+  assert.doesNotMatch(indexPage, /function refreshSlipFeed\s*\(/);
+  assert.match(appScript, /window\.refreshSlipFeed\s*=\s*function[\s\S]*?refresh\(\)/);
 });
 
 test('workspace files are private and returned only after workspace lookup', () => {
