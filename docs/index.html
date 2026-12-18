@@ -20,51 +20,43 @@
 }
 </style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script src="js/theme.js?v=7"></script><script src="js/chrome.js?v=6"></script>
 </head><body class="bg-surface text-on-surface font-body-md flex flex-col pv-calm-modern"><a class="pv-skip" href="#main">ข้ามไปเนื้อหาหลัก</a><div data-pv-chrome="header"></div><main id="main" class="flex flex-col relative w-full pt-16 pb-24 bg-surface flex-1"><div class="flex flex-col w-full px-margin-mobile gap-space-md">
-<!-- Status & Hero Fraud Shield Overview -->
+<!-- Today's summary and data-sync status -->
 <section class="flex flex-col gap-space-sm pt-space-xs" id="today-summary">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-xs">
-<div class="w-2.5 h-2.5 rounded-full bg-primary-fixed animate-ping"></div>
-<span class="font-label-md text-label-md text-primary font-semibold">ตรวจสอบการเชื่อมต่อ gateway</span>
+<div class="w-2.5 h-2.5 rounded-full bg-secondary-fixed" id="dashboardConnectionIndicator" aria-hidden="true"></div>
+<span class="font-label-md text-label-md text-primary font-semibold" id="dashboardConnectionState" aria-live="polite">กำลังโหลด</span>
 </div>
 <div class="px-2.5 py-1 rounded-full bg-surface-container-high flex items-center gap-1.5 shadow-sm">
-<script>document.write(PayVoxIcon('shield-check', 'text-primary text-sm'))</script>
-<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">ตรวจสลิปซ้ำ</span>
+<script>document.write(PayVoxIcon('arrows-clockwise', 'text-primary text-sm'))</script>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-bold">ซิงก์อัตโนมัติ</span>
 </div>
 </div>
-<!-- Triple Metric Grid -->
-<div class="grid grid-cols-3 gap-space-xs">
+<!-- Current account summary -->
+<div class="grid grid-cols-2 gap-space-xs">
 <div class="flex flex-col p-3 rounded-xl bg-surface-container-lowest shadow-sm">
 <div class="flex items-center gap-1 text-primary mb-1">
 <script>document.write(PayVoxIcon('seal-check', 'text-base'))</script>
-<span class="font-label-sm text-label-sm text-on-surface-variant">ผ่านวันนี้</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">เงินเข้าวันนี้</span>
 </div>
-<span class="font-headline-md text-headline-md text-on-surface font-bold leading-tight" id="todayPassedCount">0</span>
-<span class="font-label-sm text-label-sm text-primary">รายการสมบูรณ์</span>
+<span class="font-headline-md text-headline-md text-on-surface font-bold leading-tight" id="todayPassedCount">—</span>
+<span class="font-label-sm text-label-sm text-primary">รายการเงินเข้า</span>
 </div>
 <div class="flex flex-col p-3 rounded-xl bg-surface-container-lowest shadow-sm">
-<div class="flex items-center gap-1 text-secondary mb-1">
-<script>document.write(PayVoxIcon('copy', 'text-base'))</script>
-<span class="font-label-sm text-label-sm text-on-surface-variant">สลิปวนซ้ำ</span>
+<div class="flex items-center gap-1 text-primary mb-1">
+<script>document.write(PayVoxIcon('clock-counter-clockwise', 'text-base'))</script>
+<span class="font-label-sm text-label-sm text-on-surface-variant">อัปเดตล่าสุด</span>
 </div>
-<span class="font-headline-md text-headline-md text-on-surface font-bold leading-tight" id="fraudCount">0</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant" id="fraudSubtitle">ไม่พบผิดปกติ</span>
-</div>
-<div class="flex flex-col p-3 rounded-xl bg-primary text-on-primary shadow-sm">
-<div class="flex items-center gap-1 mb-1 text-on-primary">
-<script>document.write(PayVoxIcon('shield', 'text-base'))</script>
-<span class="font-label-sm text-label-sm opacity-90">ระบบตรวจจับ</span>
-</div>
-<span class="font-title-md text-title-md font-bold leading-tight">Active</span>
-<span class="font-label-sm text-label-sm text-on-primary/90">แจ้งสลิปต้องสงสัย</span>
+<span class="font-title-md text-title-md text-on-surface font-semibold leading-tight" id="dashboardLastSync">ยังไม่มีข้อมูลที่โหลดสำเร็จ</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">จากบัญชีนี้</span>
 </div>
 </div>
 <!-- Today's money-in total (คำนวณจากข้อมูลจริงในชีต • รีเซ็ทเองทุกเที่ยงคืน) -->
 <div class="flex items-center justify-between gap-space-sm p-space-md rounded-2xl bg-surface-container-lowest shadow-md">
 <div class="flex flex-col min-w-0">
 <span class="font-label-md text-label-md text-on-surface-variant">ยอดเงินรวมวันนี้</span>
-<span class="font-display-xl-mobile text-display-xl-mobile font-bold leading-tight text-on-surface" id="todayTotalAmount">฿0.00</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant" id="todayTotalSub">กำลังโหลด…</span>
+<span class="font-display-xl-mobile text-display-xl-mobile font-bold leading-tight text-on-surface" id="todayTotalAmount">฿—</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="todayTotalSub">รอข้อมูลจากระบบ</span>
 </div>
 <div class="flex flex-col items-center gap-1.5 shrink-0">
 <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-primary">
@@ -224,21 +216,21 @@
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-2 text-error">
 <script>document.write(PayVoxIcon('warning', 'text-2xl'))</script>
-<span class="font-title-md text-title-md font-bold">ระบบตรวจจับสลิปวนซ้ำ (Fraud Alert)</span>
+<span class="font-title-md text-title-md font-bold">ตัวอย่างการแจ้งเตือนสลิปซ้ำ</span>
 </div>
-<span class="px-2 py-0.5 rounded-md bg-error text-on-error font-label-sm text-label-sm font-bold">ตัวอย่างเตือนภัย</span>
+<span class="px-2 py-0.5 rounded-md bg-error text-on-error font-label-sm text-label-sm font-bold">ตัวอย่างจำลอง</span>
 </div>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-      หากมีลูกค้านำสลิปเดิมที่เคยใช้ชำระแล้วเมื่อ 10 นาทีที่แล้วมาเปิดโชว์ใหม่ ระบบ AI จะตรวจสอบรหัสสลิปย้อนหลังข้ามสาขา และส่งเสียงเตือนไซเรนฉุกเฉินทันที
+      ส่วนนี้สาธิตเสียงและหน้าตาของการแจ้งเตือนเท่านั้น ยังไม่มีการตรวจสอบสลิปหรือยืนยันการชำระเงินจริง
     </p>
 <div class="flex items-center justify-between pt-1">
 <div class="flex items-center gap-1.5 text-error font-label-sm text-label-sm font-semibold">
 <script>document.write(PayVoxIcon('lock-key-open', 'text-base'))</script>
-<span>แจ้งเตือนสลิปที่ใช้ซ้ำ</span>
+<span>ทดลองเสียงแจ้งเตือน</span>
 </div>
-<button class="px-3 py-1.5 rounded-lg bg-error text-on-error font-label-sm text-label-sm font-bold shadow-md active:scale-95 transition-transform flex items-center gap-1" onclick="testFraudSiren()">
+<button class="px-3 py-1.5 rounded-lg bg-error text-on-error font-label-sm text-label-sm font-bold shadow-md active:scale-95 transition-transform flex items-center gap-1" onclick="playFraudAlertDemo()">
 <script>document.write(PayVoxIcon('bell-ringing', 'text-base'))</script>
-<span>ทดสอบเสียงสลิปปลอม</span>
+<span>ทดลองการแจ้งเตือน</span>
 </button>
 </div>
 </section>
@@ -575,13 +567,6 @@
       processingOverlay.classList.add('hidden');
       processingOverlay.classList.remove('flex');
 
-      // อัปเดตสถิติ
-      const countEl = document.getElementById('todayPassedCount');
-      if (countEl) {
-        let current = parseInt(countEl.innerText) || 38;
-        countEl.innerText = current + 1;
-      }
-
       // Harmonic Ding-Dong + ขานยอดเงิน
       playHarmonicDingDong();
       setTimeout(() => {
@@ -602,8 +587,8 @@
     }
   }
 
-  // 3. ปุ่ม '🔔 ทดสอบเสียงสลิปปลอม' / Fraud Alert Siren 2-tone sweep frequency
-  function testFraudSiren() {
+  // Demo only: play the warning sound without claiming a real slip was detected.
+  function playFraudAlertDemo() {
     const ctx = getAudioContext();
     
     if (ctx) {
@@ -634,27 +619,18 @@
       }
     }
 
-    // Update fraud count
-    const fraudCountEl = document.getElementById('fraudCount');
-    if (fraudCountEl) {
-      fraudCountEl.innerText = '1';
-      document.getElementById('fraudSubtitle').innerText = 'ตรวจพบล่าสุดเมื่อสักครู่';
-      document.getElementById('fraudSubtitle').classList.add('text-error', 'font-bold');
-    }
-
-    // Banner alert change
+    // Display the sample alert without recording a detection.
     const banner = document.getElementById('voiceFeedbackBanner');
     banner.className = 'p-3.5 rounded-xl bg-error text-on-error flex items-center justify-between shadow-md transition-all duration-300';
-    document.getElementById('voiceBannerTitle').innerText = '🚨 ตรวจพบสลิปปลอม / วนซ้ำ!';
-    document.getElementById('voiceStatusText').innerText = '"คำเตือน สลิปนี้ถูกใช้ไปแล้ว ระวังมิจฉาชีพ"';
+    document.getElementById('voiceBannerTitle').innerText = 'ตัวอย่างการแจ้งเตือน';
+    document.getElementById('voiceStatusText').innerText = '"นี่คือเสียงตัวอย่าง ไม่ได้ตรวจสอบสลิปจริง"';
     document.getElementById('voiceStatusText').classList.add('text-on-error');
 
-    // พูดเตือนสลิปปลอม
     setTimeout(() => {
-      speakThai('คำเตือน สลิปนี้ถูกใช้ไปแล้ว ระวังมิจฉาชีพ');
+      speakThai('นี่คือเสียงตัวอย่าง ไม่ได้ตรวจสอบสลิปจริง');
     }, 450);
 
-    showToast('คำเตือนตรวจพบสลิปวนซ้ำ!', 'รหัสสลิปนี้เคยใช้ชำระเงินแล้ว ระวังมิจฉาชีพ', true);
+    showToast('ตัวอย่างการแจ้งเตือน', 'เป็นการสาธิตเสียงเท่านั้น ไม่มีการตรวจสอบสลิปจริง', false);
 
     setTimeout(() => {
       banner.className = 'p-3.5 rounded-xl bg-surface-container flex items-center justify-between shadow-sm transition-all duration-300';
@@ -804,7 +780,7 @@
 <script src="js/api.js?v=3"></script>
 <script src="js/workspace.js?v=3"></script>
 <script>PayVoxChrome.mount({ title: 'Slip Verify', active: 'slip', showSound: true });</script>
-<script src="js/app.js?v=11"></script>
+<script src="js/app.js?v=12"></script>
 <script>
   // ลงทะเบียน service worker เพื่อให้ติดตั้งเป็นแอป (PWA/APK) ได้
   if (!window.PAYVOX_APPS_SCRIPT_HOSTED && 'serviceWorker' in navigator) {

@@ -81,6 +81,33 @@ test('RTPVA branding is used in browser pages and install metadata', () => {
   assert.equal(manifestJson.short_name, 'RTPVA');
 });
 
+test('login explains the supported PromptPay identifier formats', () => {
+  assert.match(login, /เบอร์โทร 10 หลัก หรือเลขบัตรประชาชน 13 หลัก/);
+  assert.match(login, /workspace-id-hint/);
+});
+
+test('QR product administration is tucked into a closed details panel', () => {
+  const adminPanel = qr.match(/<details\b[^>]*>([\s\S]*?)<\/details>/);
+  assert.ok(adminPanel, 'product administration should use a disclosure panel');
+  assert.match(adminPanel[0], /<summary[^>]*>จัดการสินค้า<\/summary>/);
+  assert.match(adminPanel[0], /id="new-name"/);
+  assert.match(adminPanel[0], /id="new-price"/);
+  assert.match(adminPanel[0], /id="btn-add"/);
+  assert.match(adminPanel[0], /id="product-admin-list"/);
+  assert.doesNotMatch(adminPanel[0], /\bopen(?:\s|=|>)/);
+  assert.ok(qr.indexOf('id="product-list"') < qr.indexOf('<details'));
+});
+
+test('dashboard shows real loading and sync states and labels the fraud example as a demo', () => {
+  assert.match(index, /id="todayPassedCount">—<\/span>/);
+  assert.match(index, /id="todayTotalAmount">฿—<\/span>/);
+  assert.match(index, /id="dashboardConnectionState"[^>]*>กำลังโหลด<\/span>/);
+  assert.match(index, /id="dashboardLastSync">ยังไม่มีข้อมูลที่โหลดสำเร็จ<\/span>/);
+  assert.doesNotMatch(index, />Active</);
+  assert.match(index, /ตัวอย่างจำลอง/);
+  assert.doesNotMatch(index, /ระบบ AI จะตรวจสอบ|ย้อนหลังข้ามสาขา/);
+});
+
 test('slip references use the authenticated in-app viewer, not dynamic links', () => {
   const app = readFileSync('docs/js/app.js', 'utf8');
   const slipLink = app.match(/var slipLink = r\.fileUrl[\s\S]*?;\r?\n/)[0];
@@ -178,8 +205,8 @@ test('version และ cache ใหม่', () => {
   assert.match(notFound, /css\/payvox\.css\?v=18/);
   assert.match(index, /js\/theme\.js\?v=7/);
   assert.match(money, /js\/theme\.js\?v=7/);
-  assert.match(index, /js\/app\.js\?v=11/);
-  assert.match(sw, /payvox-v1\.2\.25-rtpva-brand/);
+  assert.match(index, /js\/app\.js\?v=12/);
+  assert.match(sw, /payvox-v1\.2\.26-rtpva-ux/);
   assert.match(manifest, /"theme_color":\s*"#245bb0"/);
   assert.match(notFound, /theme-color" content="#245bb0"/);
 });

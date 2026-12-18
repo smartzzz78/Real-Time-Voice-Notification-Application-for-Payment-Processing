@@ -44,9 +44,13 @@
         <div class="pv-skeleton" style="height:56px"></div>
       </div>
       <div class="pv-summary"><span>ยอดชำระทั้งหมด</span><span class="pv-total" id="total">฿0.00</span></div>
-      <h2 class="pv-h2" style="margin-top:16px">เพิ่ม / แก้สินค้าใน Google Sheet</h2>
-      <div class="pv-row"><input class="pv-input" id="new-name" placeholder="ชื่อสินค้า เช่น ขนม"><input class="pv-input" id="new-price" inputmode="decimal" placeholder="ราคา" style="max-width:100px"></div>
-      <button class="pv-btn pv-btn-primary pv-btn-block" id="btn-add" style="margin-top:8px">＋ เพิ่มสินค้า</button>
+      <details class="pv-product-admin">
+        <summary class="pv-label">จัดการสินค้า</summary>
+        <div id="product-admin-list" class="pv-stack"></div>
+        <h2 class="pv-h2" style="margin-top:16px">เพิ่มสินค้าใหม่</h2>
+        <div class="pv-row"><input class="pv-input" id="new-name" placeholder="ชื่อสินค้า เช่น ขนม"><input class="pv-input" id="new-price" inputmode="decimal" placeholder="ราคา" style="max-width:100px"></div>
+        <button class="pv-btn pv-btn-primary pv-btn-block" id="btn-add" style="margin-top:8px">＋ เพิ่มสินค้า</button>
+      </details>
     </section>
 
     <section class="pv-card" id="qr-preview">
@@ -130,17 +134,25 @@ window.PayVoxWorkspace.require().then(function(){
 
   function renderProducts(){
     var box = document.getElementById('product-list');
+    var adminBox = document.getElementById('product-admin-list');
     if(!products.length){
-      box.className = 'empty'; box.textContent = 'ยังไม่มีสินค้า — เพิ่มสินค้าด้านล่างก่อน';
+      box.className = 'empty'; box.textContent = 'ยังไม่มีสินค้า — เปิด “จัดการสินค้า” เพื่อเพิ่มรายการแรก';
+      adminBox.innerHTML = '<p class="pv-note">ยังไม่มีสินค้า</p>';
       updateTotal(); return;
     }
     box.className = '';
     box.innerHTML = products.map(function(p){
       return '<div class="pv-product">'+
         '<div class="pv-product-info"><div class="pv-product-name">'+esc(p.name)+'</div><div class="pv-product-price">'+money(p.price)+' / ชิ้น</div></div>'+
-        '<input class="qty pv-input pv-qty" type="number" min="0" step="1" value="'+(quantities[p.id]||0)+'" data-id="'+esc(p.id)+'">'+
+        '<input class="qty pv-input pv-qty" type="number" min="0" step="1" value="'+(quantities[p.id]||0)+'" data-id="'+esc(p.id)+'" aria-label="จำนวน '+esc(p.name)+'">'+
+        '</div>';
+    }).join('');
+
+    adminBox.innerHTML = products.map(function(p){
+      return '<div class="pv-product">'+
+        '<div class="pv-product-info"><div class="pv-product-name">'+esc(p.name)+'</div><div class="pv-product-price">'+money(p.price)+' / ชิ้น</div></div>'+
         '<button class="danger pv-btn pv-btn-danger" data-del="'+esc(p.id)+'" title="ลบสินค้า">ลบ</button>'+
-      '</div>';
+        '</div>';
     }).join('');
 
     box.querySelectorAll('.qty').forEach(function(input){
@@ -149,7 +161,7 @@ window.PayVoxWorkspace.require().then(function(){
         quantities[this.dataset.id] = v; updateTotal();
       });
     });
-    box.querySelectorAll('[data-del]').forEach(function(btn){
+    adminBox.querySelectorAll('[data-del]').forEach(function(btn){
       btn.addEventListener('click', async function(){
         if(!confirm('ลบสินค้านี้จาก Google Sheet?')) return;
         try{ await window.Api.request('deleteProduct',{id:this.dataset.del}); toast('ลบสินค้าแล้ว'); await loadProducts(); }

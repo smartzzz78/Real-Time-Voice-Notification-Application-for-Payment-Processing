@@ -146,29 +146,10 @@
     listEl.innerHTML = records.map(cardHtml).join('');
   }
 
-  function updateStats(records) {
-    var countEl = document.getElementById('todayPassedCount');
-    var todayCount = 0;
-    var todaySum = 0;
-
-    (records || []).forEach(function (r) {
-      if (isToday(r.createdAt)) {
-        todayCount++;
-        todaySum += Number(r.amount) || 0;
-      }
-    });
-
-    if (countEl) countEl.innerText = String(todayCount);
-
-    // ใช้ยอดจากเซิร์ฟเวอร์ (แม่นกว่า) ถ้ายังไม่ได้มาก็คำนวณจากรายการที่ดึงมา
-    if (lastSummary == null) {
-      renderTodayTotal({ todayCount: todayCount, todayTotal: Math.round(todaySum * 100) / 100 });
-    }
-  }
-
   /* ---------- ยอดเงินรวมวันนี้ ---------- */
 
   var lastSummary = null;
+  var lastDashboardSyncAt = '';
   // เพิ่มทุกครั้งที่กด รีเซ็ท/คืนค่า — กัน response จาก poll ที่ยิงค้างไว้
   // มาทับยอดใหม่ (poll ทุก 8 วินาที อาจค้างตอนกดปุ่มพอดี)
   var summaryEpoch = 0;
@@ -182,24 +163,60 @@
     var amountEl = document.getElementById('todayTotalAmount');
     var subEl = document.getElementById('todayTotalSub');
     var undoBtn = document.getElementById('totalUndoBtn');
+    var countEl = document.getElementById('todayPassedCount');
     if (!amountEl || !summary) return;
 
     var total = Number(summary.todayTotal) || 0;
     var count = Number(summary.todayCount) || 0;
+    if (countEl) countEl.innerText = String(count);
     // เวลาที่เริ่มนับใหม่ (มีเฉพาะเมื่อเพิ่งกดรีเซ็ทกลางวัน)
     var since = summary.resetActive && summary.resetAtLocal ? summary.resetAtLocal : '';
 
     amountEl.innerText = '฿' + formatMoney(total);
     if (subEl) {
-      var countText = count > 0 ? count + ' รายการ' : 'ยังไม่มีรายการ';
+      var countText = count > 0 ? count + ' รายการวันนี้' : 'ยังไม่มีรายการวันนี้';
       subEl.innerText = since
         ? countText + ' • นับตั้งแต่ ' + since + ' น.'
-        : countText + 'วันนี้';
+        : countText;
     }
 
     if (undoBtn) {
       if (since) undoBtn.classList.remove('hidden');
       else undoBtn.classList.add('hidden');
+    }
+  }
+
+  function setDashboardSyncStatus(hasErrors) {
+    var connectionEl = document.getElementById('dashboardConnectionState');
+    var lastSyncEl = document.getElementById('dashboardLastSync');
+    var indicatorEl = document.getElementById('dashboardConnectionIndicator');
+    if (hasErrors) {
+      if (connectionEl) {
+        connectionEl.innerText = lastDashboardSyncAt
+          ? 'โหลดข้อมูลบางส่วนไม่สำเร็จ'
+          : 'โหลดข้อมูลไม่สำเร็จ';
+      }
+      if (indicatorEl) {
+        indicatorEl.classList.remove('bg-primary-fixed', 'bg-secondary-fixed');
+        indicatorEl.classList.add('bg-error');
+      }
+      if (lastSyncEl && !lastDashboardSyncAt) {
+        lastSyncEl.innerText = 'ยังไม่มีข้อมูลที่โหลดสำเร็จ';
+      }
+      return;
+    }
+
+    lastDashboardSyncAt = new Date().toLocaleTimeString('th-TH', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone: BANGKOK_TZ
+    });
+    if (connectionEl) connectionEl.innerText = 'เชื่อมต่อแล้ว';
+    if (lastSyncEl) lastSyncEl.innerText = 'อัปเดตล่าสุด ' + lastDashboardSyncAt;
+    if (indicatorEl) {
+      indicatorEl.classList.remove('bg-error', 'bg-secondary-fixed');
+      indicatorEl.classList.add('bg-primary-fixed');
     }
   }
 
@@ -333,7 +350,6 @@
     });
 
     renderFeed(latestRecords);
-    updateStats(latestRecords);
 
     if (initialized && fresh.length > 0) {
       announceNewRecords(fresh);
@@ -376,15 +392,15 @@
     }).catch(function (err) {
       if (epochAtStart !== summaryEpoch) return null;
       errors.push({ action: 'summary', error: err });
-      // deployment เก่ายังไม่มี action นี้ — ใช้ยอดที่คำนวณจากรายการแทน
-      lastSummary = null;
-      updateStats(latestRecords);
       console.warn('ดึงยอดรวมวันนี้ไม่สำเร็จ:', err && err.message ? err.message : err);
       return null;
     });
 
     return Promise.all([listRequest, summaryRequest]).then(function (result) {
       inFlight = false;
+      if (epochAtStart === summaryEpoch) {
+        setDashboardSyncStatus(errors.length > 0);
+      }
       if (refreshAgain) {
         refreshAgain = false;
         return refresh();
@@ -408,6 +424,7 @@
     latestRecords = [];
     initialized = false;
     lastSummary = null;
+    lastDashboardSyncAt = '';
 
     var listEl = document.getElementById('slipFeedList');
     if (listEl) {
@@ -415,9 +432,20 @@
       listEl.innerHTML = sk + sk + sk;
     }
     var totalEl = document.getElementById('todayTotalAmount');
-    if (totalEl) totalEl.textContent = '฿0.00';
+    if (totalEl) totalEl.textContent = '฿—';
     var subEl = document.getElementById('todayTotalSub');
-    if (subEl) subEl.textContent = 'กำลังโหลด…';
+    if (subEl) subEl.textContent = 'รอข้อมูลจากระบบ';
+    var countEl = document.getElementById('todayPassedCount');
+    if (countEl) countEl.textContent = '—';
+    var connectionEl = document.getElementById('dashboardConnectionState');
+    if (connectionEl) connectionEl.textContent = 'กำลังโหลด';
+    var lastSyncEl = document.getElementById('dashboardLastSync');
+    if (lastSyncEl) lastSyncEl.textContent = 'ยังไม่มีข้อมูลที่โหลดสำเร็จ';
+    var indicatorEl = document.getElementById('dashboardConnectionIndicator');
+    if (indicatorEl) {
+      indicatorEl.classList.remove('bg-primary-fixed', 'bg-error');
+      indicatorEl.classList.add('bg-secondary-fixed');
+    }
 
     refresh();
     return next;

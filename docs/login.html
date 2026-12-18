@@ -16,6 +16,7 @@
     .pv-login-form { display: grid; gap: 14px; }
     .pv-login-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
     .pv-login-form input { min-height: 48px; border: 1px solid var(--pv-outline-variant); border-radius: 10px; padding: 0 13px; font: inherit; }
+    .pv-login-hint { color: var(--pv-on-surface-variant); font-size: 12px; line-height: 16px; font-weight: 400; }
     .pv-login-form button { min-height: 48px; border: 0; border-radius: 10px; color: white; background: var(--pv-primary); font: inherit; font-weight: 700; cursor: pointer; }
     .pv-login-form button:disabled { opacity: .6; cursor: wait; }
   </style>
@@ -43,7 +44,9 @@
         <form class="pv-login-form" id="workspace-form">
           <label for="workspace-id">หมายเลขพร้อมเพย์
             <input id="workspace-id" name="workspaceId" inputmode="numeric" autocomplete="username"
+              aria-describedby="workspace-id-hint"
               pattern="[0-9 ()-]{10,24}" minlength="10" maxlength="24" required>
+            <span class="pv-login-hint" id="workspace-id-hint">ใช้เบอร์โทร 10 หลัก หรือเลขบัตรประชาชน 13 หลัก</span>
           </label>
           <label for="workspace-pin">PIN (ตัวเลข 8–32 หลัก)
             <input id="workspace-pin" name="pin" type="password" inputmode="numeric"
