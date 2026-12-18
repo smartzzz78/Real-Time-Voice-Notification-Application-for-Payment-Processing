@@ -86,6 +86,13 @@ test('login explains the supported PromptPay identifier formats', () => {
   assert.match(login, /workspace-id-hint/);
 });
 
+test('login copy describes signing into an existing workspace without repeating the hero', () => {
+  assert.match(login, /<h2 id="login-title">เข้าสู่ระบบ<\/h2>/);
+  assert.match(login, /ใช้หมายเลขพร้อมเพย์และ PIN ชุดเดิม เพื่อดูข้อมูลพื้นที่ของคุณบนอุปกรณ์ต่าง ๆ/);
+  assert.match(login, /<button[^>]*>เข้าสู่พื้นที่ข้อมูล<\/button>/);
+  assert.doesNotMatch(login, /เปิดพื้นที่ RTPVA|<p class="pv-login-eyebrow">ยินดีต้อนรับ<\/p>/);
+});
+
 test('QR product administration is tucked into a closed details panel', () => {
   const adminPanel = qr.match(/<details\b[^>]*>([\s\S]*?)<\/details>/);
   assert.ok(adminPanel, 'product administration should use a disclosure panel');
