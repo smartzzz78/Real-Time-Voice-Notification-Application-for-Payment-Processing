@@ -152,6 +152,7 @@ function listRecords_(limitParam, accountParam) {
 /* ---------- รีเซ็ทยอดรวมวันนี้ (เก็บเวลาไว้ใน Script Properties) ---------- */
 
 var TOTAL_RESET_AT_PROP = 'TOTAL_RESET_AT';
+var MAX_RESET_KEYS_PER_WORKSPACE = 20;
 
 /**
  * เวลาที่ผู้ใช้กด "รีเซ็ท" ครั้งล่าสุด (หรือ null ถ้าไม่เคย/เพิ่งคืนค่า)
@@ -171,6 +172,12 @@ function getTotalResetAt_(accountKey) {
   return isNaN(d.getTime()) ? null : d;
 }
 
+function resetSummaryError_(code, message) {
+  var error = new Error(code + ': ' + message);
+  error.code = code;
+  return error;
+}
+
 /**
  * action=resetSummary
  *   {}            -> เริ่มนับยอดรวมวันนี้ใหม่ตั้งแต่ "ตอนนี้"
@@ -182,11 +189,32 @@ function resetSummary_(payload, accountParam) {
   var props = PropertiesService.getScriptProperties();
   var propName = resetAtPropName_(accountParam);
   var undo = payload.undo === true || String(payload.undo) === 'true';
+  var resource = getWorkspaceResource_();
+  var keyPrefix = TOTAL_RESET_AT_PROP + '_' + resource.workspaceDigest + '_';
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    throw resetSummaryError_('RESET_BUSY', 'ระบบกำลังรีเซ็ทยอด กรุณาลองใหม่');
+  }
 
-  if (undo) {
-    props.deleteProperty(propName);
-  } else {
-    props.setProperty(propName, new Date().toISOString());
+  try {
+    var keys = props.getKeys();
+    var exists = keys.indexOf(propName) >= 0;
+    if (!undo && !exists) {
+      var workspaceKeyCount = keys.filter(function (key) {
+        return key.indexOf(keyPrefix) === 0;
+      }).length;
+      if (workspaceKeyCount >= MAX_RESET_KEYS_PER_WORKSPACE) {
+        throw resetSummaryError_('RESET_LIMIT', 'บัญชีนี้มีรายการรีเซ็ตครบจำนวนสูงสุดแล้ว กรุณาคืนค่ารายการเดิมก่อน');
+      }
+    }
+
+    if (undo) {
+      props.deleteProperty(propName);
+    } else {
+      props.setProperty(propName, new Date().toISOString());
+    }
+  } finally {
+    lock.releaseLock();
   }
 
   return summarizeRecords_(accountParam);

@@ -69,6 +69,36 @@ function listRecordsRuntime(rows) {
   return { context, reads };
 }
 
+function resetRuntime() {
+  const properties = new Map();
+  let workspaceDigest = 'digest-a';
+  let lockAvailable = true;
+  const propertyStore = {
+    getProperty: (key) => properties.get(key) || null,
+    setProperty: (key, value) => { properties.set(key, String(value)); },
+    deleteProperty: (key) => properties.delete(key),
+    getKeys: () => [...properties.keys()]
+  };
+  const context = {
+    PropertiesService: { getScriptProperties: () => propertyStore },
+    LockService: {
+      getScriptLock: () => ({
+        tryLock(timeout) { assert.equal(timeout, 10000); return lockAvailable; },
+        releaseLock() {}
+      })
+    }
+  };
+  vm.runInNewContext(sheets, context);
+  context.getWorkspaceResource_ = () => ({ workspaceDigest });
+  context.summarizeRecords_ = (account) => ({ account, resetAt: context.getTotalResetAt_(account) });
+  return {
+    context,
+    properties,
+    setWorkspace(digest) { workspaceDigest = digest; },
+    setLockAvailable(value) { lockAvailable = value; }
+  };
+}
+
 test('client bridge permits workspace opening but guards every data action', () => {
   const bridge = bodyOf(code, 'clientRequest', 'dispatchAction_');
   assert.match(bridge, /name\s*===\s*['"]openWorkspace['"]/);
@@ -189,6 +219,47 @@ test('summary includes matching transactions beyond the first feed batch', () =>
   assert.equal(summary.totalCount, 1001);
   assert.equal(summary.totalAmount, 1001);
   assert.deepEqual(runtime.reads, [[2, 1001]]);
+});
+
+test('reset summary caps distinct reset keys at 20 per workspace', () => {
+  const runtime = resetRuntime();
+  runtime.setWorkspace('digest-b');
+  for (let i = 0; i < 25; i += 1) {
+    runtime.properties.set(`TOTAL_RESET_AT_digest-b_account-${i}`, '2026-12-18T00:00:00.000Z');
+  }
+  runtime.setWorkspace('digest-a');
+
+  for (let i = 0; i < 20; i += 1) {
+    runtime.context.resetSummary_({}, `account-${i}`);
+  }
+  assert.throws(() => runtime.context.resetSummary_({}, 'account-over-limit'), /RESET_LIMIT/);
+
+  assert.equal(runtime.properties.size, 45);
+  assert.equal(runtime.properties.has('TOTAL_RESET_AT_digest-a_account-over-limit'), false);
+});
+
+test('reset summary permits updating and undoing existing reset keys at capacity', () => {
+  const runtime = resetRuntime();
+  for (let i = 0; i < 20; i += 1) {
+    runtime.properties.set(`TOTAL_RESET_AT_digest-a_ACCOUNT${i}`, '2026-12-18T00:00:00.000Z');
+  }
+
+  runtime.context.resetSummary_({}, 'account0');
+  assert.notEqual(runtime.properties.get('TOTAL_RESET_AT_digest-a_ACCOUNT0'), '2026-12-18T00:00:00.000Z');
+
+  runtime.context.resetSummary_({ undo: true }, 'account0');
+  assert.equal(runtime.properties.has('TOTAL_RESET_AT_digest-a_ACCOUNT0'), false);
+  assert.equal(runtime.properties.size, 19);
+});
+
+test('reset summary does not write when the script lock is unavailable', () => {
+  const runtime = resetRuntime();
+  runtime.properties.set('TOTAL_RESET_AT_digest-a_existing', '2026-12-18T00:00:00.000Z');
+  runtime.setLockAvailable(false);
+
+  assert.throws(() => runtime.context.resetSummary_({}, 'new-account'), /RESET_BUSY/);
+  assert.equal(runtime.properties.size, 1);
+  assert.equal(runtime.properties.has('TOTAL_RESET_AT_digest-a_new-account'), false);
 });
 
 test('Android notify retains its token and is assigned to its configured workspace', () => {
