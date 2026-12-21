@@ -9,6 +9,7 @@ var WORKSPACE_FAILURE_PREFIX = 'PV_LOGIN_FAILURE_';
 var WORKSPACE_SESSION_TTL_SECONDS = 21600;
 var WORKSPACE_FAILURE_TTL_SECONDS = 900;
 var WORKSPACE_FAILURE_LIMIT = 5;
+var WORKSPACE_COOLDOWN_SECONDS = [60, 120, 300];
 var ACTIVE_WORKSPACE_DIGEST_ = '';
 
 function normalizeWorkspaceId_(value) {
@@ -96,6 +97,27 @@ function workspaceFailureKey_(digest) {
   return WORKSPACE_FAILURE_PREFIX + digest;
 }
 
+function readWorkspaceFailureState_(cache, key) {
+  var raw = cache.get(key);
+  if (!raw) return { failures: 0, cooldownLevel: 0, blockedUntil: 0 };
+  try {
+    var state = JSON.parse(raw);
+    if (state && typeof state === 'object') {
+      return {
+        failures: Math.max(0, Number(state.failures) || 0),
+        cooldownLevel: Math.max(0, Number(state.cooldownLevel) || 0),
+        blockedUntil: Math.max(0, Number(state.blockedUntil) || 0)
+      };
+    }
+  } catch (err) {}
+  // Migrate a counter stored by the previous implementation.
+  return { failures: Math.max(0, Number(raw) || 0), cooldownLevel: 0, blockedUntil: 0 };
+}
+
+function writeWorkspaceFailureState_(cache, key, state) {
+  cache.put(key, JSON.stringify(state), WORKSPACE_FAILURE_TTL_SECONDS);
+}
+
 function createWorkspaceMetadata_(digest, pin) {
   var suffix = digest.slice(0, 10);
   var spreadsheet = SpreadsheetApp.create('PayVox Workspace ' + suffix);
@@ -177,24 +199,36 @@ function openWorkspace_(workspaceId, pin) {
   }
 
   try {
-    var failures = Number(cache.get(failureKey) || 0);
-    if (failures >= WORKSPACE_FAILURE_LIMIT) {
+    var state = readWorkspaceFailureState_(cache, failureKey);
+    var metadata = readWorkspaceMetadata_(digest);
+    if (metadata) {
+      var candidate = pinVerifier_(normalizedPin, metadata.pinSalt);
+      if (constantTimeEquals_(candidate, metadata.pinVerifier)) {
+        cache.remove(failureKey);
+        return createWorkspaceSession_(digest, normalizedId);
+      }
+    }
+
+    var now = Date.now();
+    if (state.blockedUntil > now) {
+      throw workspaceError_('LOGIN_THROTTLED', 'ลองเข้าสู่ระบบหลายครั้ง กรุณารอสักครู่แล้วลองใหม่');
+    }
+    if (state.blockedUntil) {
+      state.failures = 0;
+      state.blockedUntil = 0;
+    }
+
+    if (state.failures >= WORKSPACE_FAILURE_LIMIT) {
+      var cooldownIndex = Math.min(state.cooldownLevel, WORKSPACE_COOLDOWN_SECONDS.length - 1);
+      state.blockedUntil = now + WORKSPACE_COOLDOWN_SECONDS[cooldownIndex] * 1000;
+      state.cooldownLevel = Math.min(cooldownIndex + 1, WORKSPACE_COOLDOWN_SECONDS.length - 1);
+      writeWorkspaceFailureState_(cache, failureKey, state);
       throw workspaceError_('LOGIN_THROTTLED', 'ลองเข้าสู่ระบบหลายครั้ง กรุณารอสักครู่แล้วลองใหม่');
     }
 
-    var metadata = readWorkspaceMetadata_(digest);
-    if (!metadata) {
-      cache.put(failureKey, String(failures + 1), WORKSPACE_FAILURE_TTL_SECONDS);
-      throw workspaceError_('LOGIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
-    }
-    var candidate = pinVerifier_(normalizedPin, metadata.pinSalt);
-    if (!constantTimeEquals_(candidate, metadata.pinVerifier)) {
-      cache.put(failureKey, String(failures + 1), WORKSPACE_FAILURE_TTL_SECONDS);
-      throw workspaceError_('LOGIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
-    }
-
-    cache.remove(failureKey);
-    return createWorkspaceSession_(digest, normalizedId);
+    state.failures += 1;
+    writeWorkspaceFailureState_(cache, failureKey, state);
+    throw workspaceError_('LOGIN_INVALID', 'หมายเลขพร้อมเพย์หรือ PIN ไม่ถูกต้อง');
   } finally {
     lock.releaseLock();
   }

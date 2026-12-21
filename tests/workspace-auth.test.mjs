@@ -40,6 +40,7 @@ function createRuntime() {
   };
 
   const context = {
+    Date: { now: () => now },
     PropertiesService: { getScriptProperties: () => scriptProperties },
     CacheService: { getScriptCache: () => scriptCache },
     LockService: {
@@ -185,6 +186,62 @@ test('wrong PIN is rejected and repeated guesses are throttled', () => {
     assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /LOGIN_INVALID/);
   }
   assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /LOGIN_THROTTLED/);
+});
+
+test('correct PIN bypasses an active workspace cooldown and clears failures', () => {
+  const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /LOGIN_INVALID/);
+  }
+  assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /LOGIN_THROTTLED/);
+
+  const opened = runtime.context.openWorkspace_('0812345678', '87654321');
+
+  assert.equal(opened.authenticated, true);
+  assert.throws(() => runtime.context.openWorkspace_('0812345678', '11111111'), /LOGIN_INVALID/);
+});
+
+test('incorrect PIN cooldown escalates to but never exceeds five minutes', () => {
+  const runtime = createRuntime();
+  runtime.properties.set('PV_PROVISION_WORKSPACE_ID', '0812345678');
+  runtime.properties.set('PV_PROVISION_WORKSPACE_PIN', '87654321');
+  runtime.context.provisionWorkspace_();
+  const fail = () => runtime.context.openWorkspace_('0812345678', '11111111');
+  const triggerCooldown = () => {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      assert.throws(fail, /LOGIN_INVALID/);
+    }
+    assert.throws(fail, /LOGIN_THROTTLED/);
+  };
+
+  triggerCooldown();
+  runtime.advanceTime(59_999);
+  assert.throws(fail, /LOGIN_THROTTLED/);
+  runtime.advanceTime(1);
+  assert.throws(fail, /LOGIN_INVALID/);
+  for (let attempt = 0; attempt < 4; attempt += 1) assert.throws(fail, /LOGIN_INVALID/);
+  assert.throws(fail, /LOGIN_THROTTLED/);
+  runtime.advanceTime(119_999);
+  assert.throws(fail, /LOGIN_THROTTLED/);
+  runtime.advanceTime(1);
+  assert.throws(fail, /LOGIN_INVALID/);
+  for (let attempt = 0; attempt < 4; attempt += 1) assert.throws(fail, /LOGIN_INVALID/);
+  assert.throws(fail, /LOGIN_THROTTLED/);
+  runtime.advanceTime(299_999);
+  assert.throws(fail, /LOGIN_THROTTLED/);
+  runtime.advanceTime(1);
+  assert.throws(fail, /LOGIN_INVALID/);
+  for (let attempt = 0; attempt < 4; attempt += 1) assert.throws(fail, /LOGIN_INVALID/);
+  assert.throws(fail, /LOGIN_THROTTLED/);
+
+  runtime.advanceTime(900_000);
+  triggerCooldown();
+  runtime.advanceTime(59_999);
+  assert.throws(fail, /LOGIN_THROTTLED/);
 });
 
 test('PIN is never stored in workspace registry properties', () => {
