@@ -153,6 +153,7 @@ function listRecords_(limitParam, accountParam) {
 
 var TOTAL_RESET_AT_PROP = 'TOTAL_RESET_AT';
 var MAX_RESET_KEYS_PER_WORKSPACE = 20;
+var SUMMARY_CACHE_TTL_SECONDS = 30;
 
 /**
  * เวลาที่ผู้ใช้กด "รีเซ็ท" ครั้งล่าสุด (หรือ null ถ้าไม่เคย/เพิ่งคืนค่า)
@@ -217,7 +218,19 @@ function resetSummary_(payload, accountParam) {
     lock.releaseLock();
   }
 
+  invalidateSummaryCache_(accountParam);
   return summarizeRecords_(accountParam);
+}
+
+function summaryCacheKey_(workspaceDigest, accountKey, date) {
+  return 'PV_SUMMARY_' + workspaceDigest + '_' + workspaceDigest_(accountKey || 'default') + '_' + date;
+}
+
+function invalidateSummaryCache_(accountKey) {
+  var resource = getWorkspaceResource_();
+  var normalizedAccount = normalizeAccountKey_(accountKey);
+  var date = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  CacheService.getScriptCache().remove(summaryCacheKey_(resource.workspaceDigest, normalizedAccount, date));
 }
 
 /**
@@ -230,12 +243,24 @@ function resetSummary_(payload, accountParam) {
  */
 function summarizeRecords_(accountParam) {
   var accountKey = normalizeAccountKey_(accountParam);
-  var sheet = getSheet_();
-  var lastRow = sheet.getLastRow();
   var tz = Session.getScriptTimeZone();
   var now = new Date();
 
   var todayParts = Utilities.formatDate(now, tz, 'yyyy-MM-dd').split('-');
+  var resource = getWorkspaceResource_();
+  var cache = CacheService.getScriptCache();
+  var cacheKey = summaryCacheKey_(resource.workspaceDigest, accountKey, todayParts.join('-'));
+  var cached = cache.get(cacheKey);
+  if (cached) {
+    try {
+      return JSON.parse(cached);
+    } catch (err) {
+      cache.remove(cacheKey);
+    }
+  }
+
+  var sheet = getSheet_();
+  var lastRow = sheet.getLastRow();
   // ใช้ parseDate เพื่อให้ "เที่ยงคืนวันนี้" ถูกต้องตามเขตเวลาของสคริปต์เสมอ
   // (new Date(y,m,d) อาจถูกตีความเป็น UTC ถ้า runtime ไม่ได้ใช้เขตเวลาเดียวกัน)
   var todayStart = Utilities.parseDate(
@@ -259,7 +284,10 @@ function summarizeRecords_(accountParam) {
     todayFrom: cutoff.toISOString()
   };
 
-  if (lastRow < 2) return summary;
+  if (lastRow < 2) {
+    cache.put(cacheKey, JSON.stringify(summary), SUMMARY_CACHE_TTL_SECONDS);
+    return summary;
+  }
 
   var values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
 
@@ -293,6 +321,7 @@ function summarizeRecords_(accountParam) {
 
   summary.todayTotal = Math.round(summary.todayTotal * 100) / 100;
   summary.totalAmount = Math.round(summary.totalAmount * 100) / 100;
+  cache.put(cacheKey, JSON.stringify(summary), SUMMARY_CACHE_TTL_SECONDS);
   return summary;
 }
 
@@ -339,6 +368,7 @@ function createRecord_(payload) {
     record.account
   ]);
 
+  invalidateSummaryCache_(accountKey);
   record.createdAt = record.createdAt.toISOString();
   return record;
 }

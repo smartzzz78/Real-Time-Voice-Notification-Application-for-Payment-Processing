@@ -63,10 +63,82 @@ function listRecordsRuntime(rows) {
       };
     }
   };
-  const context = { console, Date };
+  const context = {
+    console,
+    Date,
+    CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {} }) },
+    getWorkspaceResource_: () => ({ workspaceDigest: 'test-workspace' }),
+    workspaceDigest_: (value) => `hash-${value || 'default'}`
+  };
   vm.runInNewContext(sheets, context);
   context.getSheet_ = () => sheet;
   return { context, reads };
+}
+
+function summaryRuntime(rows) {
+  const reads = [];
+  const cacheEntries = new Map();
+  const properties = new Map();
+  let now = 1000;
+  let workspaceDigest = 'workspace-a';
+  let dateKey = '2026-12-21';
+  const propertyStore = {
+    getProperty: (key) => properties.get(key) || null,
+    setProperty: (key, value) => { properties.set(key, String(value)); },
+    deleteProperty: (key) => properties.delete(key),
+    getKeys: () => [...properties.keys()]
+  };
+  const sheet = {
+    getLastRow: () => rows.length + 1,
+    appendRow(row) { rows.push(row); },
+    getRange(startRow, startColumn, rowCount, columnCount) {
+      reads.push([startRow, rowCount]);
+      return {
+        getValues: () => rows.slice(startRow - 2, startRow - 2 + rowCount)
+          .map((row) => row.slice(startColumn - 1, startColumn - 1 + columnCount))
+      };
+    }
+  };
+  const cache = {
+    get(key) {
+      const entry = cacheEntries.get(key);
+      if (!entry || entry.expires <= now) {
+        cacheEntries.delete(key);
+        return null;
+      }
+      return entry.value;
+    },
+    put(key, value, ttl) {
+      cacheEntries.set(key, { value: String(value), expires: now + ttl * 1000 });
+    },
+    remove(key) { cacheEntries.delete(key); }
+  };
+  const context = {
+    console,
+    Date,
+    CacheService: { getScriptCache: () => cache },
+    PropertiesService: { getScriptProperties: () => propertyStore },
+    LockService: {
+      getScriptLock: () => ({ tryLock: () => true, releaseLock() {} })
+    },
+    Session: { getScriptTimeZone: () => 'Asia/Bangkok' },
+    Utilities: {
+      formatDate(_date, _timezone, format) { return format === 'yyyy-MM-dd' ? dateKey : '00:00'; },
+      parseDate() { return new Date(`${dateKey}T00:00:00.000Z`); }
+    }
+  };
+  vm.runInNewContext(sheets, context);
+  context.getSheet_ = () => sheet;
+  context.getWorkspaceResource_ = () => ({ workspaceDigest });
+  context.workspaceDigest_ = (value) => `hash-${value || 'default'}`;
+  return {
+    context,
+    reads,
+    cacheEntries,
+    setWorkspace(digest) { workspaceDigest = digest; },
+    setDate(value) { dateKey = value; },
+    advanceTime(ms) { now += ms; }
+  };
 }
 
 function resetRuntime() {
@@ -81,6 +153,9 @@ function resetRuntime() {
   };
   const context = {
     PropertiesService: { getScriptProperties: () => propertyStore },
+    CacheService: { getScriptCache: () => ({ get: () => null, put() {}, remove() {} }) },
+    Session: { getScriptTimeZone: () => 'Asia/Bangkok' },
+    Utilities: { formatDate: () => '2026-12-21' },
     LockService: {
       getScriptLock: () => ({
         tryLock(timeout) { assert.equal(timeout, 10000); return lockAvailable; },
@@ -90,6 +165,7 @@ function resetRuntime() {
   };
   vm.runInNewContext(sheets, context);
   context.getWorkspaceResource_ = () => ({ workspaceDigest });
+  context.workspaceDigest_ = (value) => `hash-${value || 'default'}`;
   context.summarizeRecords_ = (account) => ({ account, resetAt: context.getTotalResetAt_(account) });
   return {
     context,
@@ -219,6 +295,64 @@ test('summary includes matching transactions beyond the first feed batch', () =>
   assert.equal(summary.totalCount, 1001);
   assert.equal(summary.totalAmount, 1001);
   assert.deepEqual(runtime.reads, [[2, 1001]]);
+});
+
+test('summary cache reuses the same workspace account result for 30 seconds', () => {
+  const runtime = summaryRuntime([
+    ['row-2', '', '', '', 1, '', '', '', '2026-12-21T10:00:00.000Z', '0812345678']
+  ]);
+  const first = runtime.context.summarizeRecords_('0812345678');
+  const second = runtime.context.summarizeRecords_('0812345678');
+  runtime.advanceTime(29_999);
+  const third = runtime.context.summarizeRecords_('0812345678');
+  runtime.advanceTime(1);
+  const fourth = runtime.context.summarizeRecords_('0812345678');
+
+  assert.equal(first.totalAmount, 1);
+  assert.equal(second.totalAmount, 1);
+  assert.equal(third.totalAmount, 1);
+  assert.equal(fourth.totalAmount, 1);
+  assert.deepEqual(runtime.reads, [[2, 1], [2, 1]]);
+  assert.equal([...runtime.cacheEntries.values()][0].expires > 0, true);
+});
+
+test('summary cache separates workspaces accounts and Bangkok dates', () => {
+  const runtime = summaryRuntime([
+    ['row-2', '', '', '', 1, '', '', '', '2026-12-21T10:00:00.000Z', '0812345678']
+  ]);
+  runtime.context.summarizeRecords_('0812345678');
+  runtime.context.summarizeRecords_('0812345678');
+  runtime.setWorkspace('workspace-b');
+  runtime.context.summarizeRecords_('0812345678');
+  runtime.setWorkspace('workspace-a');
+  runtime.context.summarizeRecords_('0899999999');
+  runtime.setDate('2026-12-22');
+  runtime.context.summarizeRecords_('0812345678');
+
+  assert.deepEqual(runtime.reads, [[2, 1], [2, 1], [2, 1], [2, 1]]);
+  assert.equal([...runtime.cacheEntries.keys()].some((key) => key.includes('hash-0812345678')), true);
+});
+
+test('record writes and reset actions invalidate the affected account summary', () => {
+  const runtime = summaryRuntime([
+    ['row-2', '', '', '', 1, '', '', '', '2026-12-21T10:00:00.000Z', '0812345678']
+  ]);
+  runtime.context.summarizeRecords_('0812345678');
+  runtime.context.summarizeRecords_('0812345678');
+  assert.equal(runtime.reads.length, 1);
+
+  runtime.context.createRecord_({ amount: 2, account: '0812345678' });
+  const afterWrite = runtime.context.summarizeRecords_('0812345678');
+  assert.equal(afterWrite.totalAmount, 3);
+  assert.equal(runtime.reads.length, 2);
+
+  const afterReset = runtime.context.resetSummary_({}, '0812345678');
+  assert.equal(afterReset.resetActive, true);
+  assert.equal(runtime.reads.length, 3);
+
+  const afterUndo = runtime.context.resetSummary_({ undo: true }, '0812345678');
+  assert.equal(afterUndo.resetActive, false);
+  assert.equal(runtime.reads.length, 4);
 });
 
 test('reset summary caps distinct reset keys at 20 per workspace', () => {
