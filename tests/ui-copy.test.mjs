@@ -28,6 +28,12 @@ test('ข้อความ toast ไม่มี 100% หรือชื่อ�
   assert.doesNotMatch(index, /showToast\([^\n]*คุณกิตติศักดิ์/);
 });
 
+test('manual refresh button does not imply a bank connection', () => {
+  const index = visibleText(readFileSync('docs/index.html', 'utf8'));
+  assert.match(index, /รีเฟรชรายการ/);
+  assert.doesNotMatch(index, /ซิงก์ธนาคาร/);
+});
+
 test('มี skeleton สำหรับสถานะโหลด', () => {
   assert.match(readFileSync('docs/js/app.js', 'utf8'), /pv-skeleton/);
   assert.match(readFileSync('docs/qr.html', 'utf8'), /pv-skeleton/);
