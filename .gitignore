@@ -16,4 +16,8 @@ code app realtime money.txt
 *.jks
 *.apk
 *.aab
+*.idsig
+android/**/build/
+android/**/dist/
+android/**/test-classes/
 
