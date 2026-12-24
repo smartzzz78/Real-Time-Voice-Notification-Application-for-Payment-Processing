@@ -522,6 +522,10 @@ button:not(:disabled):active { transform: translateY(0) scale(.98); }
 .pv-error { color: var(--pv-error); font-size: 14px; line-height: 20px; }
 
 :focus-visible { outline: 2px solid var(--pv-primary); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--pv-primary-fixed);
+  outline-offset: 3px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -587,10 +591,6 @@ html.pv-auth-required .pv-auth-gate {
   border: 1px solid var(--pv-outline-variant);
   border-radius: 24px;
   box-shadow: var(--pv-shadow-card);
-}
-
-.pv-workspace-checking main {
-  visibility: hidden;
 }
 
 .pv-auth-gate-eyebrow {

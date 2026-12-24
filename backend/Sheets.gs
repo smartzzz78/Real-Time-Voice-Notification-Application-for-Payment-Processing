@@ -8,6 +8,16 @@
 var HEADERS = ['id', 'ref', 'customer', 'bank', 'amount', 'note', 'fileName', 'fileUrl', 'createdAt', 'account'];
 var PRODUCT_HEADERS = ['id', 'name', 'price', 'active'];
 var PRODUCTS_SHEET = 'สินค้า';
+var MAX_RECORD_AMOUNT = 100000000;
+var MAX_RECORD_TEXT_LENGTHS = {
+  customer: 120,
+  bank: 120,
+  ref: 80,
+  note: 200,
+  fileName: 180,
+  fileUrl: 200
+};
+var MAX_PRODUCT_NAME_LENGTH = 120;
 
 function getHeaders_() {
   return HEADERS.slice();
@@ -329,21 +339,18 @@ function createRecord_(payload) {
   payload = payload || {};
 
   var amount = Number(payload.amount);
-  if (!isFinite(amount) || amount <= 0) {
-    throw new Error('กรุณาระบุยอดเงิน (มากกว่า 0)');
-  }
-
-  var customer = String(payload.customer || '').trim();
+  validateAmount_(amount);
+  var customer = validateRecordText_('customer', payload.customer, MAX_RECORD_TEXT_LENGTHS.customer);
   var accountKey = normalizeAccountKey_(payload.account);
   var record = {
     id: String(Date.now()),
-    ref: String(payload.ref || '').trim(),
+    ref: validateRecordText_('ref', payload.ref, MAX_RECORD_TEXT_LENGTHS.ref),
     customer: customer,
-    bank: String(payload.bank || '').trim(),
+    bank: validateRecordText_('bank', payload.bank, MAX_RECORD_TEXT_LENGTHS.bank),
     amount: amount,
-    note: String(payload.note || ''),
-    fileName: String(payload.fileName || ''),
-    fileUrl: String(payload.fileUrl || ''),
+    note: validateRecordText_('note', payload.note, MAX_RECORD_TEXT_LENGTHS.note),
+    fileName: validateRecordText_('fileName', payload.fileName, MAX_RECORD_TEXT_LENGTHS.fileName),
+    fileUrl: validateRecordText_('fileUrl', payload.fileUrl, MAX_RECORD_TEXT_LENGTHS.fileUrl),
     createdAt: new Date(),
     account: accountKey
   };
@@ -371,6 +378,39 @@ function createRecord_(payload) {
   invalidateSummaryCache_(accountKey);
   record.createdAt = record.createdAt.toISOString();
   return record;
+}
+
+function validateAmount_(amount) {
+  if (!isFinite(amount) || amount <= 0 || amount > MAX_RECORD_AMOUNT ||
+      Math.abs(amount * 100 - Math.round(amount * 100)) > 0.000001) {
+    throw new Error('ยอดเงินต้องมากกว่า 0 ไม่เกิน 100 ล้านบาท และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
+  }
+}
+
+function validateRecordText_(field, value, maxLength) {
+  var text = String(value || '').trim();
+  if (text.length > maxLength) {
+    throw new Error(field + ' ยาวเกินกำหนด (' + maxLength + ' ตัวอักษร)');
+  }
+  return text;
+}
+
+function createRecordWithUpload_(recordPayload, filePayload) {
+  var uploaded = null;
+  try {
+    var record = recordPayload || {};
+    if (filePayload && filePayload.base64) {
+      uploaded = uploadFile_(filePayload);
+      record.fileName = uploaded.name;
+      record.fileUrl = uploaded.id;
+    }
+    return createRecord_(record);
+  } catch (err) {
+    if (uploaded && uploaded.id) {
+      try { deleteFile_(uploaded.id); } catch (cleanupError) {}
+    }
+    throw err;
+  }
 }
 
 /* ---------- สินค้า สำหรับคำนวณยอดและสร้าง QR PromptPay ---------- */
@@ -421,6 +461,9 @@ function saveProduct_(payload) {
   var name = String(payload.name || '').trim();
   var price = Number(payload.price);
   if (!name) throw new Error('กรุณาระบุชื่อสินค้า');
+  if (name.length > MAX_PRODUCT_NAME_LENGTH) {
+    throw new Error('ชื่อสินค้ายาวเกินกำหนด');
+  }
   if (!isFinite(price) || price <= 0) throw new Error('กรุณาระบุราคาสินค้า (มากกว่า 0)');
 
   var sheet = ensureProductsSheet_();

@@ -22,6 +22,7 @@ test('login form accepts PromptPay identifier and numeric PIN', () => {
   assert.match(login, /name="pin"/);
   assert.match(login, /pattern="\[0-9\]\{8,32\}"/);
   assert.match(login, /PayVoxWorkspace\.open/);
+  assert.match(login, /pattern="\[0-9 \(\)\\-\]\{10,24\}"/);
 });
 
 test('Apps Script login and app navigation stay on the web app URL', () => {
@@ -137,6 +138,29 @@ test('workspace ID becomes the default account filter on each device', () => {
 
 test('slips are read through the authenticated private-file action', () => {
   assert.match(pages[0], /getFileData/);
-  assert.match(pages[2], /payload\.fileUrl = uploaded\.id/);
+  assert.match(pages[2], /createWithUpload/);
+  assert.match(pages[2], /filePayload/);
   assert.match(readFileSync('backend/Drive.gs', 'utf8'), /function getFileData_/);
+});
+
+test('money entry keeps optional fields behind progressive disclosure', () => {
+  assert.match(pages[2], /<details[^>]*id="optional-money-fields"/);
+  assert.match(pages[2], /ข้อมูลเพิ่มเติม/);
+  assert.match(pages[2], /id="in-customer"/);
+  assert.match(pages[2], /id="in-bank"/);
+  assert.match(pages[2], /id="in-ref"/);
+  assert.match(pages[2], /id="in-note"/);
+});
+
+test('dashboard empty feed has a direct money entry action and modal semantics', () => {
+  assert.match(app, /ยังไม่มีรายการแรก/);
+  assert.match(app, /href="money-in\.html"/);
+  assert.match(readFileSync('docs/index.html', 'utf8'), /role="dialog"/);
+  assert.match(readFileSync('docs/index.html', 'utf8'), /aria-modal="true"/);
+  assert.match(readFileSync('docs/index.html', 'utf8'), /aria-label="ปิดหน้าต่าง"/);
+  assert.match(styles, /:focus-visible/);
+});
+
+test('session checking cannot leave the dashboard permanently invisible', () => {
+  assert.doesNotMatch(styles, /\.pv-workspace-checking main\s*\{\s*visibility:\s*hidden\s*;/);
 });

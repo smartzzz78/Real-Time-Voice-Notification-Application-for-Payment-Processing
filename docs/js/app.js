@@ -138,8 +138,11 @@
 
     if (!records || records.length === 0) {
       listEl.innerHTML =
-        '<p class="font-body-md text-body-md text-on-surface-variant py-6 text-center leading-relaxed">' +
-        'ยังไม่มีรายการเงินเข้า — กดลิงก์ "＋ เพิ่มเงินเข้า" ด้านบน<br>หรือพิมพ์ใน Google Sheet โดยตรงแล้วระบบจะอ่านเสียงให้เอง</p>';
+        '<div class="flex flex-col items-center gap-3 py-6 text-center">' +
+        '<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">' +
+        'ยังไม่มีรายการแรก เริ่มด้วยการเพิ่มเงินเข้า</p>' +
+        '<a class="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold shadow-sm focus-visible:ring-2 focus-visible:ring-primary" href="money-in.html">' +
+        PayVoxIcon('plus-circle', 'text-lg') + '<span>เพิ่มเงินเข้า</span></a></div>';
       return;
     }
 

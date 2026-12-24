@@ -15,7 +15,9 @@ $SdkRoot    = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env
 $BuildTools = Join-Path $SdkRoot 'build-tools\36.1.0'
 $AndroidJar = Join-Path $SdkRoot 'platforms\android-36\android.jar'
 
-$Keystore   = Join-Path (Split-Path -Parent $ProjDir) 'android.keystore'
+$Keystore   = if ($env:PAYVOX_KEYSTORE) { $env:PAYVOX_KEYSTORE } else {
+    Join-Path (Split-Path -Parent $ProjDir) 'android.keystore'
+}
 $KsAlias    = 'android'
 $KsPass     = 'SukJai-Slip-2026-Kp7x'
 

@@ -199,7 +199,7 @@ test('client bridge runtime rejects protected reads without a session and scopes
   ]);
 });
 
-test('direct Apps Script entrypoint allows workspace login and token-protected notifications anonymously', () => {
+test('direct Apps Script entrypoint allows workspace login and enrolled device notifications anonymously', () => {
   const runtime = apiRuntime();
   function request(method, action, extras = {}) {
     const result = runtime.context.handleRequest_({
@@ -214,9 +214,26 @@ test('direct Apps Script entrypoint allows workspace login and token-protected n
   const opened = request('POST', 'openWorkspace', { payload: { workspaceId: '0812345678', pin: '87654321' } });
   assert.equal(opened.ok, true);
   assert.equal(runtime.calls.some((call) => call[0] === 'open'), true);
-  const notified = request('POST', 'notify', { payload: { token: 'server-token' } });
+  const notified = request('POST', 'notify', {
+    payload: {
+      deviceId: 'device-a',
+      timestamp: Date.now(),
+      nonce: 'nonce-a',
+      signature: 'signature-a'
+    }
+  });
   assert.equal(notified.ok, true);
   assert.equal(runtime.calls.some((call) => call[0] === 'dispatch' && call[1] === 'notify'), true);
+});
+
+test('notify enrollment and replay protections are present in the backend contract', () => {
+  assert.match(code, /createNotifyEnrollment/);
+  assert.match(code, /enrollNotifyDevice/);
+  assert.match(notify, /timestamp/);
+  assert.match(notify, /nonce/);
+  assert.match(notify, /HMAC|computeHmacSha256Signature/);
+  assert.match(notify, /replay|nonce/i);
+  assert.doesNotMatch(notify, /payload\.token/);
 });
 
 test('owner provisioning is private and is not routed through the browser bridge', () => {
@@ -396,16 +413,15 @@ test('reset summary does not write when the script lock is unavailable', () => {
   assert.equal(runtime.properties.has('TOTAL_RESET_AT_digest-a_new-account'), false);
 });
 
-test('Android notify retains its token and is assigned to its configured workspace', () => {
-  assert.match(notify, /payload\.token[\s\S]*expected/);
+test('Android notify uses a device signature and is assigned to its configured workspace', () => {
+  assert.match(notify, /payload\.signature/);
+  assert.match(notify, /device\.workspaceDigest/);
   assert.match(notify, /workspaceDigest_\s*\(/);
   assert.match(notify, /withWorkspace_\s*\(/);
 });
 
-test('notification configuration helpers are private to the Apps Script editor', () => {
-  assert.match(notify, /function setNotifyToken_\(/);
+test('notification account configuration helper is private to the Apps Script editor', () => {
   assert.match(notify, /function setNotifyAccount_\(/);
-  assert.doesNotMatch(notify, /function setNotifyToken\(/);
   assert.doesNotMatch(notify, /function setNotifyAccount\(/);
 });
 
@@ -426,6 +442,23 @@ test('workspace files are private and returned only after workspace lookup', () 
   assert.match(drive, /base64/);
   assert.doesNotMatch(drive, /downloadUrl|ANYONE_WITH_LINK/);
   assert.match(drive, /MAX_SLIP_BYTES/);
+});
+
+test('uploads use an allowlist and validate image bytes before creating Drive files', () => {
+  assert.match(drive, /image\/png/);
+  assert.match(drive, /image\/jpeg/);
+  assert.match(drive, /image\/webp/);
+  assert.match(drive, /magic|signature|PNG|RIFF/i);
+  assert.match(drive, /filename.*slice|sanitize|normalize/i);
+  assert.doesNotMatch(drive, /mimeType\.indexOf\(['"]image\/['"]\)/);
+});
+
+test('record input has server-side size and amount limits and upload rollback', () => {
+  assert.match(sheets, /MAX_RECORD|MAX_FIELD|MAX_AMOUNT/);
+  assert.match(sheets, /customer/);
+  assert.match(sheets, /note/);
+  assert.match(code, /createWithUpload/);
+  assert.match(sheets, /deleteFile|removeFile|rollback/i);
 });
 
 test('web app executes as owner and accepts anonymous visitors', () => {

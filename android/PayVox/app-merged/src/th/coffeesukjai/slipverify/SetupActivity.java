@@ -22,6 +22,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
+import android.text.InputType;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -211,6 +213,48 @@ public class SetupActivity extends Activity {
                 11, false, MUTED);
         privacy.setPadding(0, dp(10), 0, 0);
         switchCard.addView(privacy);
+
+        LinearLayout enrollCard = card();
+        body.addView(enrollCard);
+        TextView enrollTitle = text("ผูกอุปกรณ์กับ workspace", 14, true, TEXT);
+        enrollCard.addView(enrollTitle);
+        TextView enrollHint = text(
+                "กดสร้างรหัสจากหน้าเว็บ RTPVA แล้วกรอกรหัส 12 ตัวที่นี่ "
+                        + "การผูกอุปกรณ์จะทำครั้งเดียวและ credential จะเก็บใน Android Keystore",
+                11, false, MUTED);
+        enrollHint.setPadding(0, dp(6), 0, dp(8));
+        enrollCard.addView(enrollHint);
+        final EditText enrollmentCode = new EditText(this);
+        enrollmentCode.setHint("รหัสผูก Android");
+        enrollmentCode.setSingleLine(true);
+        enrollmentCode.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        enrollCard.addView(enrollmentCode);
+        Button enroll = button("ผูกอุปกรณ์");
+        enroll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String code = enrollmentCode.getText().toString().trim();
+                if (code.length() != 12) {
+                    Toast.makeText(SetupActivity.this, "กรอกรหัส 12 ตัวอักษร", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                ApiClient.enroll(SetupActivity.this, code, new ApiClient.EnrollmentCallback() {
+                    @Override
+                    public void onResult(final boolean ok, final String detail) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Toast.makeText(SetupActivity.this, detail, Toast.LENGTH_LONG).show();
+                                EventLog.add(SetupActivity.this,
+                                        ok ? "ผูกอุปกรณ์สำเร็จ" : "ผูกอุปกรณ์ไม่สำเร็จ", detail);
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        enrollCard.addView(enroll);
 
         // ---- แบตเตอรี่ ----
         LinearLayout batteryCard = card();

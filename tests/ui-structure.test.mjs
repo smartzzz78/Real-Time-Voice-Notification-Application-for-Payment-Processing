@@ -32,6 +32,27 @@ test('ลำดับ section ของหน้า QR ถูกต้อง', (
   assert.match(qr, /js\/promptpay\.js\?v=1/);
 });
 
+test('slip modal ignores stale file responses', () => {
+  assert.match(index, /slipRequestGeneration/);
+  assert.match(index, /requestGeneration === slipRequestGeneration/);
+  assert.match(index, /currentSlipFileId/);
+});
+
+test('unavailable slip scanning controls are visibly disabled', () => {
+  assert.match(index, /id="scannerQuickScanBtn"[^>]*disabled/);
+  assert.match(index, /id="scannerCameraBtn"[^>]*disabled/);
+  assert.match(index, /id="scannerImageInput"[^>]*disabled/);
+  assert.match(index, /สแกนสลิปยังไม่พร้อมใช้งาน/);
+});
+
+test('Android enrollment shows copy, countdown, and success states', () => {
+  assert.match(index, /copyNotifyEnrollmentCode/);
+  assert.match(index, /notifyEnrollmentCountdown/);
+  assert.match(index, /notifyEnrollmentStatus/);
+  assert.match(index, /navigator\.clipboard/);
+  assert.match(index, /expiresAt/);
+});
+
 test('ลำดับ section ของหน้าเพิ่มเงินเข้าถูกต้อง', () => {
   assert.ok(isAscending(ordered(money, ['money-intro', 'money-form', 'money-actions'])));
 });

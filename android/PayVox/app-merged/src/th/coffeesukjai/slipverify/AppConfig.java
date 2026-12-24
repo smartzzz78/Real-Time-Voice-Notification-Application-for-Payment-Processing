@@ -1,6 +1,6 @@
 package th.coffeesukjai.slipverify;
 
-/** ค่าคงที่ของแอป — URL เว็บ, URL เซิร์ฟเวอร์, token, แพ็กเกจธนาคาร */
+/** ค่าคงที่ของแอป — URL เว็บ, URL เซิร์ฟเวอร์ และแพ็กเกจธนาคาร */
 public final class AppConfig {
     private AppConfig() {}
 
@@ -14,9 +14,6 @@ public final class AppConfig {
     /** Apps Script Web App (current production deployment @45) */
     public static final String API_URL =
         "https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec";
-
-    /** token ฝั่งเซิร์ฟเวอร์ (Script Properties: NOTIFY_TOKEN) */
-    public static final String TOKEN = "__PAYVOX_NOTIFY_TOKEN__";
 
     /** แพ็กเกจของแอปธนาคารกรุงไทย (Krungthai NEXT) */
     public static final String KTB_PACKAGE = "ktbcs.netbank";

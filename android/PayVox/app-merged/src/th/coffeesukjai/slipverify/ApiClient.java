@@ -21,6 +21,10 @@ public final class ApiClient {
         void onResult(boolean ok, boolean duplicate, String ref, String detail);
     }
 
+    public interface EnrollmentCallback {
+        void onResult(boolean ok, String detail);
+    }
+
     public static void send(final Context ctx,
                             final double amount,
                             final String ref,
@@ -42,10 +46,19 @@ public final class ApiClient {
                 boolean ok = false;
                 boolean duplicate = false;
                 String detail = "";
+                final String deviceId = DeviceAuth.deviceId(app);
+                final String secret = DeviceAuth.secret(app);
+                final long timestamp = System.currentTimeMillis();
+                final String nonce = DeviceAuth.nonce();
+                final String signature = DeviceAuth.signature(
+                        secret, deviceId, timestamp, nonce, amount, ref, dryRun);
                 String body = "{"
                         + "\"action\":\"notify\","
                         + "\"payload\":{"
-                        + "\"token\":\"" + AppConfig.TOKEN + "\","
+                        + "\"deviceId\":\"" + escape(deviceId) + "\","
+                        + "\"timestamp\":" + timestamp + ","
+                        + "\"nonce\":\"" + escape(nonce) + "\","
+                        + "\"signature\":\"" + signature + "\","
                         + "\"amount\":" + String.format(Locale.US, "%.2f", amount) + ","
                         + "\"ref\":\"" + escape(ref) + "\","
                         + "\"dryRun\":" + (dryRun ? "true" : "false")
@@ -91,6 +104,32 @@ public final class ApiClient {
                     } catch (Throwable ignored) {
                         // callback ผิดพลาดไม่ควรทำให้ thread ตาย
                     }
+                }
+            }
+        }).start();
+    }
+
+    public static void enroll(final Context ctx, final String code, final EnrollmentCallback cb) {
+        final Context app = ctx.getApplicationContext();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String deviceId = DeviceAuth.deviceId(app);
+                    String secret = DeviceAuth.secret(app);
+                    String body = "{"
+                            + "\"action\":\"enrollNotifyDevice\","
+                            + "\"payload\":{"
+                            + "\"code\":\"" + escape(code) + "\","
+                            + "\"deviceId\":\"" + deviceId + "\","
+                            + "\"secret\":\"" + secret + "\""
+                            + "}}";
+                    String response = post(body);
+                    boolean ok = response != null && response.indexOf("\"ok\":true") >= 0;
+                    if (cb != null) cb.onResult(ok, ok ? "ผูกอุปกรณ์สำเร็จ" : shorten(response));
+                } catch (Throwable error) {
+                    if (cb != null) cb.onResult(false, error.getMessage() == null
+                            ? error.getClass().getSimpleName() : error.getMessage());
                 }
             }
         }).start();

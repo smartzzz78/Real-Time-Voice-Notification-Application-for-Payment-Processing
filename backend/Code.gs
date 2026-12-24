@@ -12,7 +12,8 @@
  *   POST { action: 'resetSummary', payload: { account } } -> เริ่มนับยอดวันนี้ใหม่ (undo:true = คืนค่า)
  *   POST { action: 'create', payload: {...} }      -> บันทึกรายการเงินเข้า (payload.account = รหัสบัญชี)
  *   POST { action: 'upload', payload: {...} }      -> อัปโหลดรูปสลิปขึ้น Drive
- *   POST { action: 'notify', payload: {...} }       -> รับแจ้งเงินเข้าจาก Android (มี token)
+ *   POST { action: 'notify', payload: {...} }       -> รับแจ้งเงินเข้าจาก Android (มีอุปกรณ์ผูกไว้)
+ *   POST { action: 'enrollNotifyDevice', payload: {...} } -> ผูกอุปกรณ์ Android ครั้งแรก
  *   GET  ?action=listProducts                       -> รายการสินค้าและราคา
  *   POST { action: 'saveProduct', payload: {...} }  -> เพิ่ม/แก้สินค้า
  *   POST { action: 'deleteProduct', payload:{} }    -> ลบสินค้า
@@ -20,7 +21,8 @@
 
 var GET_ACTIONS = { ping: true, bootstrap: true, session: true, list: true, summary: true, listProducts: true, getFileData: true };
 var POST_ACTIONS = {
-  openWorkspace: true, create: true, upload: true, notify: true, resetSummary: true,
+  openWorkspace: true, create: true, upload: true, notify: true, enrollNotifyDevice: true,
+  createNotifyEnrollment: true, createWithUpload: true, resetSummary: true,
   saveProduct: true, deleteProduct: true
 };
 
@@ -58,7 +60,7 @@ function handleRequest_(e, method) {
     if (method === 'POST' && !POST_ACTIONS[action]) {
       throw new Error('Action นี้ใช้ GET ได้อย่างเดียว: ' + action);
     }
-    if (action === 'notify') {
+    if (action === 'notify' || action === 'enrollNotifyDevice') {
       data = dispatchAction_(action, payload, params);
       return jsonResponse_({ ok: true, data: data });
     }
@@ -188,6 +190,12 @@ function dispatchAction_(action, payload, params) {
       return createRecord_(payload);
     case 'notify':
       return notifyRecord_(payload);
+    case 'enrollNotifyDevice':
+      return enrollNotifyDevice_(payload);
+    case 'createNotifyEnrollment':
+      return createNotifyEnrollment_();
+    case 'createWithUpload':
+      return createRecordWithUpload_(payload.record, payload.file);
     case 'upload':
       return uploadFile_(payload);
     case 'getFileData':

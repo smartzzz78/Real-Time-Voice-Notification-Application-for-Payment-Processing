@@ -50,22 +50,27 @@
 ยอดเงิน (บาท) *
 <input id="in-amount" class="w-full h-12 rounded-xl bg-surface-container-lowest border border-surface-container-high px-4 font-body-md text-on-surface outline-none focus:border-primary transition-colors" inputmode="decimal" placeholder="เช่น 150" required step="0.01" type="number"/>
 </label>
+<details id="optional-money-fields" class="rounded-xl bg-surface-container p-3">
+<summary class="font-label-md text-label-md text-on-surface font-semibold cursor-pointer focus-visible:ring-2 focus-visible:ring-primary">ข้อมูลเพิ่มเติม (ไม่ใส่ก็ได้)</summary>
+<div class="flex flex-col gap-space-sm mt-3">
 <label class="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface font-semibold">
-ชื่อลูกค้า (ไม่ใส่ก็ได้)
+ชื่อลูกค้า
 <input id="in-customer" class="w-full h-12 rounded-xl bg-surface-container-lowest border border-surface-container-high px-4 font-body-md text-on-surface outline-none focus:border-primary transition-colors" placeholder="เช่น คุณกิตติศักดิ์ ร." type="text"/>
 </label>
 <label class="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface font-semibold">
-ธนาคาร / ช่องทาง (ไม่ใส่ก็ได้)
+ธนาคาร / ช่องทาง
 <input id="in-bank" class="w-full h-12 rounded-xl bg-surface-container-lowest border border-surface-container-high px-4 font-body-md text-on-surface outline-none focus:border-primary transition-colors" placeholder="เช่น K PLUS, SCB EASY, PromptPay" type="text"/>
 </label>
 <label class="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface font-semibold">
-รหัสอ้างอิง (ไม่ใส่ก็ได้)
+รหัสอ้างอิง
 <input id="in-ref" class="w-full h-12 rounded-xl bg-surface-container-lowest border border-surface-container-high px-4 font-body-md text-on-surface outline-none focus:border-primary transition-colors" placeholder="Ref บนสลิป" type="text"/>
 </label>
 <label class="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface font-semibold">
-หมายเหตุ (ไม่ใส่ก็ได้)
+หมายเหตุ
 <input id="in-note" class="w-full h-12 rounded-xl bg-surface-container-lowest border border-surface-container-high px-4 font-body-md text-on-surface outline-none focus:border-primary transition-colors" placeholder="เช่น ลองชำ 1 แก้ว" type="text"/>
 </label>
+</div>
+</details>
 <label class="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface font-semibold">
 รูปสลิป (เก็บใน Google Drive)
 <input accept="image/*" class="w-full h-12 rounded-xl bg-surface-container font-label-md text-label-md text-on-surface-variant file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-primary-container file:text-on-primary-container file:font-semibold" id="in-file" type="file"/>
@@ -207,19 +212,21 @@ window.PayVoxWorkspace.require().then(function () {
     try {
       getAudioContext();
 
+      let filePayload = null;
       if (file) {
         setStatus('กำลังอัปโหลดรูปสลิปขึ้น Google Drive...', false);
         const base64 = await window.Api.fileToBase64(file);
-        const uploaded = await window.Api.request('upload', {
+        filePayload = {
           filename: 'slip-' + Date.now() + '-' + (file.name || 'photo.jpg'),
           mimeType: file.type || 'image/jpeg',
           base64: base64
-        });
-        payload.fileName = uploaded.name;
-        payload.fileUrl = uploaded.id;
+        };
       }
 
-      const record = await window.Api.request('create', payload);
+      const record = await window.Api.request('createWithUpload', {
+        record: payload,
+        file: filePayload
+      });
 
       playHarmonicDingDong();
       setTimeout(function () {

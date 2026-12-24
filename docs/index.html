@@ -96,6 +96,19 @@
 </div>
 </div>
 <p class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">รหัสเดียวกัน = เห็นรายการเดียวกัน • คนละรหัส = แยกรายการ • เก็บในเครื่องและใช้เรียกข้อมูลตามบัญชี</p>
+<div class="border-t border-surface-container-high pt-3">
+<button class="w-full h-11 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md font-bold active:scale-95 transition-transform" onclick="createNotifyEnrollment()">ผูก Android สำหรับแจ้งเตือนเงินเข้า</button>
+<div class="hidden mt-2 rounded-xl bg-surface-container p-3 text-center" id="notifyEnrollmentBox" aria-live="polite">
+<p class="font-label-sm text-label-sm text-on-surface-variant">กรอกรหัสนี้ใน Android ภายใน 10 นาที</p>
+<strong class="block mt-1 font-headline-sm text-headline-sm text-primary tracking-widest" id="notifyEnrollmentCode">—</strong>
+<p class="font-label-sm text-label-sm text-primary font-semibold" id="notifyEnrollmentCountdown">เหลือเวลา 10:00</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant" id="notifyEnrollmentStatus">รอการผูกอุปกรณ์</p>
+<div class="flex gap-2 mt-2">
+<button class="flex-1 h-10 rounded-xl bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary" id="copyNotifyEnrollmentBtn" onclick="copyNotifyEnrollmentCode()" type="button">คัดลอกรหัส</button>
+<button class="flex-1 h-10 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary" id="notifyEnrollmentDoneBtn" onclick="markNotifyEnrollmentComplete()" type="button">ผูกสำเร็จแล้ว</button>
+</div>
+</div>
+</div>
 </section>
 <!-- Slip Scanner & Quick Checker Tool -->
 <section class="flex flex-col p-space-md rounded-2xl bg-surface-container-lowest shadow-md gap-space-sm relative overflow-hidden" id="slip-scanner">
@@ -109,10 +122,6 @@
 <p class="font-label-sm text-label-sm text-on-surface-variant">ยังไม่มีระบบสแกนหรือยืนยันการชำระเงินจริง</p>
 </div>
 </div>
-<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold active:scale-95 transition-transform shadow-xs" onclick="playSlipChimeDemo()" title="ทดลองเสียงเตือน (ไม่ใช่ผลตรวจสลิป)">
-<script>document.write(PayVoxIcon('speaker-high', 'text-lg'))</script>
-<span>เสียงเตือนสลิป</span>
-</button>
 </div>
 <!-- Scanner Interactive Viewport Simulator -->
 <div class="relative w-full h-44 rounded-xl bg-inverse-surface overflow-hidden flex flex-col items-center justify-center p-space-md text-center transition-all duration-300" id="scannerViewport">
@@ -145,22 +154,22 @@
 </div>
 <!-- Scanner Action Trigger Overlay -->
 <div class="absolute bottom-2.5 right-2.5 flex items-center gap-2 z-10">
-<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold shadow-md active:scale-95 transition-transform flex items-center gap-1" onclick="startSlipVerificationFlow('camera')">
+<button id="scannerQuickScanBtn" disabled class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-bold opacity-60 cursor-not-allowed flex items-center gap-1" title="ฟังก์ชันนี้ยังไม่พร้อมใช้งาน">
 <script>document.write(PayVoxIcon('lightning', 'text-base'))</script>
-<span>ลองสแกน</span>
+<span>ยังไม่พร้อมใช้งาน</span>
 </button>
 </div>
 </div>
 <!-- Dual Actions -->
 <div class="grid grid-cols-2 gap-space-xs pt-1">
-<button class="h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-98 transition-transform" onclick="startSlipVerificationFlow('camera')">
+<button id="scannerCameraBtn" disabled class="h-12 rounded-xl bg-surface-container text-on-surface-variant font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 opacity-60 cursor-not-allowed">
 <script>document.write(PayVoxIcon('camera', 'text-xl'))</script>
-<span>ลองเปิดกล้อง</span>
+<span>กล้องยังไม่พร้อม</span>
 </button>
-<label class="h-12 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-sm cursor-pointer active:scale-98 transition-transform">
-<input accept="image/*" class="hidden" onchange="simulateUploadSlip(event)" type="file"/>
+<label class="h-12 rounded-xl bg-surface-container text-on-surface-variant font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 opacity-60 cursor-not-allowed">
+<input id="scannerImageInput" accept="image/*" class="hidden" disabled onchange="simulateUploadSlip(event)" type="file"/>
 <script>document.write(PayVoxIcon('image-square', 'text-secondary text-xl'))</script>
-<span>เลือกรูปสลิป</span>
+<span>เลือกรูปยังไม่พร้อม</span>
 </label>
 </div>
 </section>
@@ -235,10 +244,10 @@
 </div>
 </section>
 <!-- Slip Detail & Verification Evidence Modal / Card Backdrop -->
-<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all" id="slipEvidenceModal">
+<div aria-modal="true" class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all" id="slipEvidenceModal" role="dialog" aria-labelledby="slipEvidenceTitle">
 <div class="w-full max-w-sm rounded-3xl bg-surface-container-lowest shadow-2xl p-space-md flex flex-col gap-3 relative animate-in fade-in zoom-in-95 duration-200 border border-surface-container-high">
 <!-- Modal Close -->
-<button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform" onclick="closeSlipModal()">
+<button aria-label="ปิดหน้าต่าง" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 transition-transform" onclick="closeSlipModal()">
 <script>document.write(PayVoxIcon('x', 'text-lg'))</script>
 </button>
 <!-- Modal Title -->
@@ -247,7 +256,7 @@
 <script>document.write(PayVoxIcon('seal-check', 'text-lg'))</script>
 </div>
 <div>
-<h3 class="font-title-md text-title-md text-on-surface font-bold">รายละเอียดรายการเงินเข้า</h3>
+<h3 class="font-title-md text-title-md text-on-surface font-bold" id="slipEvidenceTitle">รายละเอียดรายการเงินเข้า</h3>
 <span class="font-label-sm text-label-sm text-primary font-semibold">ข้อมูลที่บันทึกไว้ ไม่ใช่การยืนยันจากธนาคาร</span>
 </div>
 </div>
@@ -343,6 +352,7 @@
 <script>
   let audioCtx = null;
   let activeWave = true;
+  let notifyEnrollmentTimer = null;
   let currentModalData = {
     ref: '2023112414285192',
     amount: '150.00',
@@ -622,8 +632,13 @@
 
   // 4. ดูหลักฐานสลิป & พิมพ์ใบเสร็จ
   var currentSlipObjectUrl = '';
+  var slipRequestGeneration = 0;
+  var currentSlipFileId = '';
   function openSlipModal(ref, amount, customer, bank, time, account = 'xxx-x-x1482-9', fileId = '') {
     getAudioContext();
+    slipRequestGeneration += 1;
+    var requestGeneration = slipRequestGeneration;
+    currentSlipFileId = fileId || '';
     currentModalData = { ref, amount, customer, bank, time, account };
 
     document.getElementById('modalRefCode').innerText = ref;
@@ -639,18 +654,20 @@
     const image = document.getElementById('modal-slip-image');
     if (image) {
       if (currentSlipObjectUrl) URL.revokeObjectURL(currentSlipObjectUrl);
-      image.hidden = true;
-      if (fileId) {
-        window.Api.request('getFileData', null, { fileId: fileId }).then(function (file) {
-          var binary = atob(file.base64);
-          var bytes = new Uint8Array(binary.length);
-          for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-          currentSlipObjectUrl = URL.createObjectURL(new Blob([bytes], { type: file.mimeType }));
-          image.src = currentSlipObjectUrl;
-          image.hidden = false;
-        }).catch(function () {
-          if (typeof showToast === 'function') showToast('เปิดสลิปไม่ได้', 'ไม่พบไฟล์ในพื้นที่ข้อมูลนี้', true);
-        });
+       image.hidden = true;
+       if (fileId) {
+         window.Api.request('getFileData', null, { fileId: fileId }).then(function (file) {
+           if (!(requestGeneration === slipRequestGeneration && currentSlipFileId === fileId)) return;
+           var binary = atob(file.base64);
+           var bytes = new Uint8Array(binary.length);
+           for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+           currentSlipObjectUrl = URL.createObjectURL(new Blob([bytes], { type: file.mimeType }));
+           image.src = currentSlipObjectUrl;
+           image.hidden = false;
+         }).catch(function () {
+           if (!(requestGeneration === slipRequestGeneration && currentSlipFileId === fileId)) return;
+           if (typeof showToast === 'function') showToast('เปิดสลิปไม่ได้', 'ไม่พบไฟล์ในพื้นที่ข้อมูลนี้', true);
+         });
       }
     }
 
@@ -660,6 +677,8 @@
   function closeSlipModal() {
     getAudioContext();
     playTone(550, 0.06, 'sine', 0.15);
+    slipRequestGeneration += 1;
+    currentSlipFileId = '';
     const modal = document.getElementById('slipEvidenceModal');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
@@ -730,6 +749,59 @@
     var input = document.getElementById('accountKeyInput');
     applyAccount(input ? input.value : '');
   }
+  window.createNotifyEnrollment = function () {
+    window.Api.request('createNotifyEnrollment').then(function (result) {
+      if (notifyEnrollmentTimer) clearInterval(notifyEnrollmentTimer);
+      document.getElementById('notifyEnrollmentCode').textContent = result.code;
+      document.getElementById('notifyEnrollmentBox').classList.remove('hidden');
+      document.getElementById('notifyEnrollmentStatus').textContent = 'รอการผูกอุปกรณ์';
+      var expiresAt = new Date(result.expiresAt).getTime();
+      var countdown = document.getElementById('notifyEnrollmentCountdown');
+      function updateCountdown() {
+        var remaining = Math.max(0, expiresAt - Date.now());
+        var seconds = Math.ceil(remaining / 1000);
+        countdown.textContent = 'เหลือเวลา ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+        if (remaining <= 0) {
+          clearInterval(notifyEnrollmentTimer);
+          countdown.textContent = 'รหัสหมดอายุแล้ว';
+          document.getElementById('notifyEnrollmentStatus').textContent = 'สร้างรหัสใหม่เพื่อผูกอุปกรณ์';
+        }
+      }
+      updateCountdown();
+      notifyEnrollmentTimer = setInterval(updateCountdown, 1000);
+      if (typeof showToast === 'function') showToast('สร้างรหัสผูก Android แล้ว', 'รหัสใช้ได้ 10 นาที', false);
+    }).catch(function (error) {
+      if (typeof showToast === 'function') showToast('สร้างรหัสไม่ได้', error.message || 'ลองใหม่อีกครั้ง', true);
+    });
+  };
+  window.copyNotifyEnrollmentCode = function () {
+    var code = document.getElementById('notifyEnrollmentCode').textContent.trim();
+    if (!code || code === '—') return;
+    var copied = navigator.clipboard
+      ? navigator.clipboard.writeText(code)
+      : Promise.reject(new Error('clipboard unavailable'));
+    copied.then(function () {
+      document.getElementById('notifyEnrollmentStatus').textContent = 'คัดลอกรหัสแล้ว';
+      if (typeof showToast === 'function') showToast('คัดลอกรหัสแล้ว', 'นำไปกรอกใน Android ได้เลย', false);
+    }).catch(function () {
+      var area = document.createElement('textarea');
+      area.value = code;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      area.remove();
+      document.getElementById('notifyEnrollmentStatus').textContent = 'คัดลอกรหัสแล้ว';
+    });
+  };
+  window.markNotifyEnrollmentComplete = function () {
+    document.getElementById('notifyEnrollmentStatus').textContent = 'ผูกอุปกรณ์สำเร็จแล้ว';
+    document.getElementById('notifyEnrollmentStatus').className = 'font-label-sm text-label-sm text-primary font-bold';
+    if (notifyEnrollmentTimer) clearInterval(notifyEnrollmentTimer);
+    if (typeof showToast === 'function') showToast('ผูกอุปกรณ์สำเร็จแล้ว', 'Android พร้อมส่งแจ้งเตือนเงินเข้า', false);
+  };
   function clearAccountKey() { applyAccount(''); }
   // account.js/app.js โหลดหลังสคริปต์นี้ → รอ DOM พร้อมก่อนอ่านค่า
   window.addEventListener('DOMContentLoaded', renderAccountCurrent);

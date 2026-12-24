@@ -20,3 +20,19 @@ test('Android source keeps the production package and minimum Android version', 
   assert.match(manifest, /android:versionCode="9"/);
   assert.match(manifest, /android:versionName="1\.2\.4"/);
 });
+
+test('public Android sources do not embed a shared notify token', () => {
+  const apiClient = readFileSync(
+    'android/PayVox/app-merged/src/th/coffeesukjai/slipverify/ApiClient.java',
+    'utf8'
+  );
+  const buildScript = readFileSync('android/PayVox/app-merged/build.ps1', 'utf8');
+  const ktbBuildScript = readFileSync('android/PayVox/ktb-notify/build.ps1', 'utf8');
+  assert.doesNotMatch(appConfig, /NOTIFY_TOKEN|PAYVOX_NOTIFY_TOKEN|TOKEN\s*=/);
+  assert.doesNotMatch(notifyConfig, /NOTIFY_TOKEN|PAYVOX_NOTIFY_TOKEN|TOKEN\s*=/);
+  assert.doesNotMatch(apiClient, /AppConfig\.TOKEN/);
+  assert.doesNotMatch(buildScript, /PAYVOX_NOTIFY_TOKEN|__PAYVOX_NOTIFY_TOKEN__/);
+  assert.match(ktbBuildScript, /\$env:PAYVOX_KEYSTORE/);
+  assert.match(apiClient, /deviceId/);
+  assert.match(apiClient, /signature/);
+});
