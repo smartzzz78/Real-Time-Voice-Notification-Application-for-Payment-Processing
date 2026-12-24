@@ -13,7 +13,7 @@ public final class AppConfig {
 
     /** Apps Script Web App (current production deployment @45) */
     public static final String API_URL =
-        "https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec";
+        "https://script.google.com/macros/s/AKfycby0LN5rdpWODefXP_uSa45mNfiBQlmiEb2FbC3C0atnhL8EvE1EpzD2oknZGKFbqQUu/exec";
 
     /** แพ็กเกจของแอปธนาคารกรุงไทย (Krungthai NEXT) */
     public static final String KTB_PACKAGE = "ktbcs.netbank";

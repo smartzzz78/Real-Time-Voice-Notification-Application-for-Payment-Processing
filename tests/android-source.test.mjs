@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const appConfig = readFileSync('android/PayVox/app-merged/src/th/coffeesukjai/slipverify/AppConfig.java', 'utf8');
 const notifyConfig = readFileSync('android/PayVox/ktb-notify/src/th/coffeesukjai/ktbnotify/AppConfig.java', 'utf8');
-const currentApiUrl = 'https://script.google.com/macros/s/AKfycbzLBw5tDH3WJ9EnOsGfchQXjODxp_d5s-cKiHrAW1R0WXK3O16xhXPno3I0j8o5fiDu/exec';
+const currentApiUrl = 'https://script.google.com/macros/s/AKfycby0LN5rdpWODefXP_uSa45mNfiBQlmiEb2FbC3C0atnhL8EvE1EpzD2oknZGKFbqQUu/exec';
 
 test('Android notification clients use the current Apps Script deployment', () => {
   assert.match(appConfig, new RegExp(currentApiUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
